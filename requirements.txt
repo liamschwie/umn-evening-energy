@@ -1,0 +1,8 @@
+requests
+pandas
+pypdf
+numpy
+statsmodels
+scikit-learn
+matplotlib
+ipykernel

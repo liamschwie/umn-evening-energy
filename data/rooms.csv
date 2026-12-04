@@ -1,0 +1,536 @@
+building,room,classroom_type,capacity,location,meter_bldg_id,meter_bldg_name
+10 Church Street SE,100,General Purpose Classroom,370,East Bank,61,10 Church Street Building
+216 Pillsbury Drive,12,Departmental Classroom,20,East Bank,5,216 Pillsbury Drive
+216 Pillsbury Drive,35,General Purpose Classroom,102,East Bank,5,216 Pillsbury Drive
+216 Pillsbury Drive,110,General Purpose Classroom,48,East Bank,5,216 Pillsbury Drive
+216 Pillsbury Drive,115,General Purpose Classroom,48,East Bank,5,216 Pillsbury Drive
+216 Pillsbury Drive,120,General Purpose Classroom,42,East Bank,5,216 Pillsbury Drive
+216 Pillsbury Drive,125,General Purpose Classroom,68,East Bank,5,216 Pillsbury Drive
+216 Pillsbury Drive,135,Departmental Classroom,30,East Bank,5,216 Pillsbury Drive
+216 Pillsbury Drive,145,General Purpose Classroom,40,East Bank,5,216 Pillsbury Drive
+216 Pillsbury Drive,155,General Purpose Classroom,184,East Bank,5,216 Pillsbury Drive
+216 Pillsbury Drive,201,Departmental Classroom,10,East Bank,5,216 Pillsbury Drive
+216 Pillsbury Drive,275,General Purpose Classroom,188,East Bank,5,216 Pillsbury Drive
+216 Pillsbury Drive,315,General Purpose Classroom,44,East Bank,5,216 Pillsbury Drive
+216 Pillsbury Drive,325,Departmental Classroom,28,East Bank,5,216 Pillsbury Drive
+216 Pillsbury Drive,335,General Purpose Classroom,40,East Bank,5,216 Pillsbury Drive
+216 Pillsbury Drive,345,General Purpose Classroom,30,East Bank,5,216 Pillsbury Drive
+216 Pillsbury Drive,355,General Purpose Classroom,30,East Bank,5,216 Pillsbury Drive
+Akerman Hall,209,General Purpose Classroom,80,East Bank,266,Akerman Hall
+Akerman Hall,211,General Purpose Classroom,36,East Bank,266,Akerman Hall
+Akerman Hall,215,General Purpose Classroom,36,East Bank,266,Akerman Hall
+Akerman Hall,225,General Purpose Classroom,50,East Bank,266,Akerman Hall
+Akerman Hall,227,General Purpose Classroom,32,East Bank,266,Akerman Hall
+Akerman Hall,313,General Purpose Classroom,36,East Bank,266,Akerman Hall
+Akerman Hall,317,General Purpose Classroom,36,East Bank,266,Akerman Hall
+Akerman Hall,319,General Purpose Classroom,72,East Bank,266,Akerman Hall
+Akerman Hall,327,General Purpose Classroom,32,East Bank,266,Akerman Hall
+Alderman Hall,310,Departmental Classroom,60,St. Paul,394,Alderman Hall
+Alderman Hall,405,General Purpose Classroom,84,St. Paul,394,Alderman Hall
+Alderman Hall,415,General Purpose Classroom,60,St. Paul,394,Alderman Hall
+Amundson Hall,B75,General Purpose Classroom,177,East Bank,66,Amundson Hall
+Amundson Hall,104,General Purpose Classroom,23,East Bank,66,Amundson Hall
+Amundson Hall,116,General Purpose Classroom,35,East Bank,66,Amundson Hall
+Amundson Hall,120,General Purpose Classroom,35,East Bank,66,Amundson Hall
+Amundson Hall,124,General Purpose Classroom,37,East Bank,66,Amundson Hall
+Amundson Hall,156,General Purpose Classroom,29,East Bank,66,Amundson Hall
+Amundson Hall,158,General Purpose Classroom,25,East Bank,66,Amundson Hall
+Amundson Hall,162,General Purpose Classroom,25,East Bank,66,Amundson Hall
+Amundson Hall,240,General Purpose Classroom,40,East Bank,66,Amundson Hall
+Anderson Hall,210,General Purpose Classroom,246,West Bank,205,Anderson Hall
+Anderson Hall,230,General Purpose Classroom,130,West Bank,205,Anderson Hall
+Anderson Hall,250,General Purpose Classroom,152,West Bank,205,Anderson Hall
+Anderson Hall,270,General Purpose Classroom,207,West Bank,205,Anderson Hall
+Anderson Hall,310,General Purpose Classroom,246,West Bank,205,Anderson Hall
+Anderson Hall,330,General Purpose Classroom,131,West Bank,205,Anderson Hall
+Anderson Hall,350,General Purpose Classroom,162,West Bank,205,Anderson Hall
+Anderson Hall,370,General Purpose Classroom,207,West Bank,205,Anderson Hall
+Andrew Boss Lab,125,General Purpose Classroom,129,St. Paul,413,Andrew Boss Laboratory of Meat Science
+Animal Science/Veterinary Medicine,125,Departmental Classroom,106,St. Paul,416,Animal Science / Veterinary Medicine
+Animal Science/Veterinary Medicine,135,Departmental Classroom,114,St. Paul,416,Animal Science / Veterinary Medicine
+Appleby Hall,3,General Purpose Classroom,40,East Bank,37,Appleby Hall
+Appleby Hall,11,General Purpose Classroom,40,East Bank,37,Appleby Hall
+Appleby Hall,102,General Purpose Classroom,36,East Bank,37,Appleby Hall
+Appleby Hall,103,General Purpose Classroom,40,East Bank,37,Appleby Hall
+Appleby Hall,128,General Purpose Classroom,36,East Bank,37,Appleby Hall
+Appleby Hall,204,General Purpose Classroom,37,East Bank,37,Appleby Hall
+Appleby Hall,219,General Purpose Classroom,44,East Bank,37,Appleby Hall
+Appleby Hall,223,General Purpose Classroom,28,East Bank,37,Appleby Hall
+Appleby Hall,226,General Purpose Classroom,38,East Bank,37,Appleby Hall
+Appleby Hall,302,General Purpose Classroom,46,East Bank,37,Appleby Hall
+Appleby Hall,303,General Purpose Classroom,40,East Bank,37,Appleby Hall
+Appleby Hall,319,General Purpose Classroom,44,East Bank,37,Appleby Hall
+Armory,105,Departmental Classroom,20,East Bank,11,Armory
+Armory,116,General Purpose Classroom,48,East Bank,11,Armory
+Armory,116A,Departmental Classroom,32,East Bank,11,Armory
+Armory,202,General Purpose Classroom,66,East Bank,11,Armory
+Armory,205,Departmental Classroom,30,East Bank,11,Armory
+Barker Center for Dance,301,Departmental Classroom,30,West Bank,247,Barbara Barker Center for Dance
+Ben Pomeroy Student-Alumni Learning Center,202,Departmental Classroom,16,St. Paul,326,Ben Pomeroy Student/Alumni Learning Center
+Ben Pomeroy Student-Alumni Learning Center,213,Departmental Classroom,45,St. Paul,326,Ben Pomeroy Student/Alumni Learning Center
+Ben Pomeroy Student-Alumni Learning Center,215,Departmental Classroom,106,St. Paul,326,Ben Pomeroy Student/Alumni Learning Center
+Bierman Athletic Building,620,Departmental Classroom,38,East Bank,139,Bierman Field Athletic Building
+Bierman Athletic Building,624,Departmental Classroom,38,East Bank,139,Bierman Field Athletic Building
+Bierman Athletic Building,628,Departmental Classroom,38,East Bank,139,Bierman Field Athletic Building
+Biological Sciences,12,General Purpose Classroom,40,St. Paul,411,Biological Sciences Building
+Biological Sciences,64,General Purpose Classroom,117,St. Paul,411,Biological Sciences Building
+Biological Sciences,257,Departmental Classroom,40,St. Paul,411,Biological Sciences Building
+Biosystems and Agricultural Engineering Building,106,Departmental Classroom,54,St. Paul,334,Biosystems and Agricultural Engineering Building
+Biosystems and Agricultural Engineering Building,308,Departmental Classroom,30,St. Paul,334,Biosystems and Agricultural Engineering Building
+Blegen Hall,5,General Purpose Classroom,218,West Bank,203,Blegen Hall
+Blegen Hall,10,General Purpose Classroom,144,West Bank,203,Blegen Hall
+Blegen Hall,105,General Purpose Classroom,32,West Bank,203,Blegen Hall
+Blegen Hall,110,General Purpose Classroom,50,West Bank,203,Blegen Hall
+Blegen Hall,115,General Purpose Classroom,35,West Bank,203,Blegen Hall
+Blegen Hall,120,General Purpose Classroom,50,West Bank,203,Blegen Hall
+Blegen Hall,125,General Purpose Classroom,42,West Bank,203,Blegen Hall
+Blegen Hall,130,General Purpose Classroom,60,West Bank,203,Blegen Hall
+Blegen Hall,135,General Purpose Classroom,40,West Bank,203,Blegen Hall
+Blegen Hall,140,General Purpose Classroom,42,West Bank,203,Blegen Hall
+Blegen Hall,145,General Purpose Classroom,46,West Bank,203,Blegen Hall
+Blegen Hall,150,General Purpose Classroom,70,West Bank,203,Blegen Hall
+Blegen Hall,155,General Purpose Classroom,55,West Bank,203,Blegen Hall
+Blegen Hall,205,General Purpose Classroom,36,West Bank,203,Blegen Hall
+Blegen Hall,210,General Purpose Classroom,30,West Bank,203,Blegen Hall
+Blegen Hall,215,General Purpose Classroom,50,West Bank,203,Blegen Hall
+Blegen Hall,220,General Purpose Classroom,46,West Bank,203,Blegen Hall
+Blegen Hall,225,General Purpose Classroom,36,West Bank,203,Blegen Hall
+Blegen Hall,230,General Purpose Classroom,46,West Bank,203,Blegen Hall
+Blegen Hall,235,General Purpose Classroom,62,West Bank,203,Blegen Hall
+Blegen Hall,240,General Purpose Classroom,46,West Bank,203,Blegen Hall
+Blegen Hall,250,General Purpose Classroom,70,West Bank,203,Blegen Hall
+Blegen Hall,255,General Purpose Classroom,75,West Bank,203,Blegen Hall
+Blegen Hall,260,General Purpose Classroom,35,West Bank,203,Blegen Hall
+Blegen Hall,317,General Purpose Classroom,84,West Bank,203,Blegen Hall
+Blegen Hall,330,General Purpose Classroom,37,West Bank,203,Blegen Hall
+Blegen Hall,335,General Purpose Classroom,37,West Bank,203,Blegen Hall
+Blegen Hall,415,General Purpose Classroom,49,West Bank,203,Blegen Hall
+Blegen Hall,425,General Purpose Classroom,49,West Bank,203,Blegen Hall
+Blegen Hall,435,General Purpose Classroom,49,West Bank,203,Blegen Hall
+Blegen Hall,445,Departmental Classroom,30,West Bank,203,Blegen Hall
+Borlaug Hall,335,General Purpose Classroom,178,St. Paul,429,Borlaug Hall
+Borlaug Hall,365,General Purpose Classroom,50,St. Paul,429,Borlaug Hall
+Borlaug Hall,375,Departmental Classroom,40,St. Paul,429,Borlaug Hall
+Borlaug Hall,491,Departmental Classroom,40,St. Paul,429,Borlaug Hall
+Bruininks Hall,114,General Purpose Classroom,171,East Bank,299,Bruininks Hall
+Bruininks Hall,117,General Purpose Classroom,32,East Bank,299,Bruininks Hall
+Bruininks Hall,119,General Purpose Classroom,24,East Bank,299,Bruininks Hall
+Bruininks Hall,121,General Purpose Classroom,30,East Bank,299,Bruininks Hall
+Bruininks Hall,123,General Purpose Classroom,32,East Bank,299,Bruininks Hall
+Bruininks Hall,131A,General Purpose Classroom,54,East Bank,299,Bruininks Hall
+Bruininks Hall,131B,General Purpose Classroom,63,East Bank,299,Bruininks Hall
+Bruininks Hall,144,General Purpose Classroom,32,East Bank,299,Bruininks Hall
+Bruininks Hall,220,General Purpose Classroom,236,East Bank,299,Bruininks Hall
+Bruininks Hall,230,General Purpose Classroom,236,East Bank,299,Bruininks Hall
+Bruininks Hall,312,General Purpose Classroom,126,East Bank,299,Bruininks Hall
+Bruininks Hall,330,General Purpose Classroom,126,East Bank,299,Bruininks Hall
+Bruininks Hall,412,General Purpose Classroom,126,East Bank,299,Bruininks Hall
+Bruininks Hall,420A,General Purpose Classroom,27,East Bank,299,Bruininks Hall
+Bruininks Hall,420B,General Purpose Classroom,45,East Bank,299,Bruininks Hall
+Bruininks Hall,432,General Purpose Classroom,90,East Bank,299,Bruininks Hall
+Bruininks Hall,512A,General Purpose Classroom,45,East Bank,299,Bruininks Hall
+Bruininks Hall,512B,General Purpose Classroom,45,East Bank,299,Bruininks Hall
+Bruininks Hall,530,General Purpose Classroom,90,East Bank,299,Bruininks Hall
+Burton Hall,120,General Purpose Classroom,62,East Bank,8,Burton Hall
+Burton Hall,123,General Purpose Classroom,42,East Bank,8,Burton Hall
+Burton Hall,125,General Purpose Classroom,40,East Bank,8,Burton Hall
+Campbell Hall,1,General Purpose Classroom,70,East Bank,19,Campbell Hall
+Campbell Hall,140,Departmental Classroom,20,East Bank,19,Campbell Hall
+Campbell Hall,150,Departmental Classroom,40,East Bank,19,Campbell Hall
+Child Development Lab School,126,Departmental Classroom,25,East Bank,173,Child Development Laboratory School
+Civil Engineering,188,Departmental Classroom,25,East Bank,156,Civil Engineering Building
+Civil Engineering,194,Departmental Classroom,25,East Bank,156,Civil Engineering Building
+Civil Engineering,202,Departmental Classroom,30,East Bank,156,Civil Engineering Building
+Civil Engineering,205,Departmental Classroom,40,East Bank,156,Civil Engineering Building
+Civil Engineering,210,Departmental Classroom,80,East Bank,156,Civil Engineering Building
+Civil Engineering,212,General Purpose Classroom,62,East Bank,156,Civil Engineering Building
+Civil Engineering,213,General Purpose Classroom,24,East Bank,156,Civil Engineering Building
+Civil Engineering,277C,Departmental Classroom,25,East Bank,156,Civil Engineering Building
+Cooke Hall,206,General Purpose Classroom,48,East Bank,56,Cooke Hall
+Cooke Hall,214,General Purpose Classroom,48,East Bank,56,Cooke Hall
+Cooke Hall,215,General Purpose Classroom,48,East Bank,56,Cooke Hall
+Densford Hall,W2-110,Departmental Classroom,50,East Bank,147,Weaver-Densford Hall
+Densford Hall,W2-120,Departmental Classroom,50,East Bank,147,Weaver-Densford Hall
+Densford Hall,W7-193,Departmental Classroom,30,East Bank,147,Weaver-Densford Hall
+Densford Hall,3-150,Departmental Classroom,65,East Bank,147,Weaver-Densford Hall
+Densford Hall,4-130,Departmental Classroom,54,East Bank,147,Weaver-Densford Hall
+Densford Hall,6-108,Departmental Classroom,16,East Bank,147,Weaver-Densford Hall
+Densford Hall,6-194,Departmental Classroom,18,East Bank,147,Weaver-Densford Hall
+Densford Hall,7-135,Departmental Classroom,117,East Bank,147,Weaver-Densford Hall
+Densford Hall,7-145,Departmental Classroom,16,East Bank,147,Weaver-Densford Hall
+Ecology Building,150,Departmental Classroom,40,St. Paul,438,Ecology Building
+Ecology Building,170,General Purpose Classroom,30,St. Paul,438,Ecology Building
+Elliott Hall,N119,General Purpose Classroom,60,East Bank,20,Elliott Hall
+Elliott Hall,N227,Departmental Classroom,16,East Bank,20,Elliott Hall
+Elliott Hall,N391,Departmental Classroom,40,East Bank,20,Elliott Hall
+Elliott Hall,N423,Departmental Classroom,30,East Bank,20,Elliott Hall
+Elliott Hall,N555,Departmental Classroom,14,East Bank,20,Elliott Hall
+Elliott Hall,N639,Departmental Classroom,20,East Bank,20,Elliott Hall
+Elliott Hall,N647,General Purpose Classroom,46,East Bank,20,Elliott Hall
+Elliott Hall,N668,Departmental Classroom,17,East Bank,20,Elliott Hall
+Elliott Hall,S150,Departmental Classroom,24,East Bank,20,Elliott Hall
+Elliott Hall,S160,Departmental Classroom,24,East Bank,20,Elliott Hall
+Elliott Hall,S204,Departmental Classroom,16,East Bank,20,Elliott Hall
+Ferguson Hall,105,Departmental Classroom,45,West Bank,215,Ferguson Hall
+Ferguson Hall,107,Departmental Classroom,40,West Bank,215,Ferguson Hall
+Ferguson Hall,123,Departmental Classroom,30,West Bank,215,Ferguson Hall
+Ferguson Hall,149,Departmental Classroom,30,West Bank,215,Ferguson Hall
+Ferguson Hall,203,Departmental Classroom,18,West Bank,215,Ferguson Hall
+Ferguson Hall,205,Departmental Classroom,20,West Bank,215,Ferguson Hall
+Ferguson Hall,225,Departmental Classroom,126,West Bank,215,Ferguson Hall
+Folwell Hall,3,General Purpose Classroom,35,East Bank,22,Folwell Hall
+Folwell Hall,4,General Purpose Classroom,35,East Bank,22,Folwell Hall
+Folwell Hall,5,General Purpose Classroom,35,East Bank,22,Folwell Hall
+Folwell Hall,6,General Purpose Classroom,35,East Bank,22,Folwell Hall
+Folwell Hall,8,General Purpose Classroom,40,East Bank,22,Folwell Hall
+Folwell Hall,10,General Purpose Classroom,24,East Bank,22,Folwell Hall
+Folwell Hall,12,General Purpose Classroom,48,East Bank,22,Folwell Hall
+Folwell Hall,13,General Purpose Classroom,23,East Bank,22,Folwell Hall
+Folwell Hall,16,General Purpose Classroom,32,East Bank,22,Folwell Hall
+Folwell Hall,18,General Purpose Classroom,32,East Bank,22,Folwell Hall
+Folwell Hall,28,General Purpose Classroom,40,East Bank,22,Folwell Hall
+Folwell Hall,30,General Purpose Classroom,35,East Bank,22,Folwell Hall
+Folwell Hall,31,General Purpose Classroom,32,East Bank,22,Folwell Hall
+Folwell Hall,32,General Purpose Classroom,32,East Bank,22,Folwell Hall
+Folwell Hall,103,General Purpose Classroom,35,East Bank,22,Folwell Hall
+Folwell Hall,104,General Purpose Classroom,35,East Bank,22,Folwell Hall
+Folwell Hall,105,General Purpose Classroom,35,East Bank,22,Folwell Hall
+Folwell Hall,106,General Purpose Classroom,35,East Bank,22,Folwell Hall
+Folwell Hall,107,General Purpose Classroom,20,East Bank,22,Folwell Hall
+Folwell Hall,108,General Purpose Classroom,64,East Bank,22,Folwell Hall
+Folwell Hall,112,General Purpose Classroom,46,East Bank,22,Folwell Hall
+Folwell Hall,116,General Purpose Classroom,44,East Bank,22,Folwell Hall
+Folwell Hall,118,General Purpose Classroom,18,East Bank,22,Folwell Hall
+Folwell Hall,119,General Purpose Classroom,20,East Bank,22,Folwell Hall
+Folwell Hall,120,General Purpose Classroom,35,East Bank,22,Folwell Hall
+Folwell Hall,121,General Purpose Classroom,35,East Bank,22,Folwell Hall
+Folwell Hall,122,General Purpose Classroom,32,East Bank,22,Folwell Hall
+Folwell Hall,123,General Purpose Classroom,32,East Bank,22,Folwell Hall
+Food Science and Nutrition,15,General Purpose Classroom,198,St. Paul,381,Food Science and Nutritition Building
+Ford Hall,B10,General Purpose Classroom,48,East Bank,71,Ford Hall
+Ford Hall,B15,General Purpose Classroom,42,East Bank,71,Ford Hall
+Ford Hall,B29,General Purpose Classroom,34,East Bank,71,Ford Hall
+Ford Hall,B53,General Purpose Classroom,34,East Bank,71,Ford Hall
+Ford Hall,B80,General Purpose Classroom,40,East Bank,71,Ford Hall
+Ford Hall,110,General Purpose Classroom,41,East Bank,71,Ford Hall
+Ford Hall,115,General Purpose Classroom,41,East Bank,71,Ford Hall
+Ford Hall,127,General Purpose Classroom,34,East Bank,71,Ford Hall
+Ford Hall,130,General Purpose Classroom,41,East Bank,71,Ford Hall
+Ford Hall,150,General Purpose Classroom,42,East Bank,71,Ford Hall
+Ford Hall,151,General Purpose Classroom,40,East Bank,71,Ford Hall
+Ford Hall,155,General Purpose Classroom,20,East Bank,71,Ford Hall
+Ford Hall,170,General Purpose Classroom,16,East Bank,71,Ford Hall
+Fraser Hall,101,General Purpose Classroom,100,East Bank,51,Fraser Hall
+Fraser Hall,102,General Purpose Classroom,100,East Bank,51,Fraser Hall
+Green Hall,19,Departmental Classroom,25,St. Paul,357,Green Hall
+Green Hall,110,General Purpose Classroom,120,St. Paul,357,Green Hall
+Green Hall,203,Departmental Classroom,45,St. Paul,357,Green Hall
+Haecker Hall,205,General Purpose Classroom,48,St. Paul,350,Haecker Hall
+Hanson Hall,1-102,General Purpose Classroom,124,West Bank,250,Hanson Hall
+Hanson Hall,1-103,General Purpose Classroom,72,West Bank,250,Hanson Hall
+Hanson Hall,1-104,General Purpose Classroom,124,West Bank,250,Hanson Hall
+Hanson Hall,1-105,General Purpose Classroom,72,West Bank,250,Hanson Hall
+Hanson Hall,1-106,General Purpose Classroom,124,West Bank,250,Hanson Hall
+Hanson Hall,1-107,General Purpose Classroom,72,West Bank,250,Hanson Hall
+Hanson Hall,1-108,General Purpose Classroom,124,West Bank,250,Hanson Hall
+Hanson Hall,1-109,General Purpose Classroom,72,West Bank,250,Hanson Hall
+Hanson Hall,1-111,General Purpose Classroom,72,West Bank,250,Hanson Hall
+Hanson Hall,4-170,Departmental Classroom,36,West Bank,250,Hanson Hall
+Hasselmo Hall,2-101,General Purpose Classroom,56,East Bank,178,Hasselmo Hall
+Health Sciences Education Center,2-101,Departmental Classroom,32,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,2-110,Departmental Classroom,135,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,2-132,Departmental Classroom,72,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,2132/2138,Departmental Classroom,144,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,2-138,Departmental Classroom,72,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,3-110,Departmental Classroom,144,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,3-150,Departmental Classroom,208,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,4-101,Departmental Classroom,16,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,4103,Departmental Classroom,32,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,4-107,Departmental Classroom,16,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,4-191,Departmental Classroom,16,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,4-193,Departmental Classroom,16,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,5-191,Departmental Classroom,16,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,5-193,Departmental Classroom,16,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,7150/7152,Departmental Classroom,256,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,7-150,Departmental Classroom,128,East Bank,145,Health Sciences Education Center
+Health Sciences Education Center,7-152,Departmental Classroom,128,East Bank,145,Health Sciences Education Center
+Hodson Hall,490,General Purpose Classroom,48,St. Paul,393,Hodson Hall
+Hodson Hall,495,General Purpose Classroom,107,St. Paul,393,Hodson Hall
+Humphrey School of Public Affairs,15,General Purpose Classroom,42,West Bank,216,Hubert H. Humphrey Center
+Humphrey School of Public Affairs,20,General Purpose Classroom,30,West Bank,216,Hubert H. Humphrey Center
+Humphrey School of Public Affairs,25,General Purpose Classroom,55,West Bank,216,Hubert H. Humphrey Center
+Humphrey School of Public Affairs,30,General Purpose Classroom,30,West Bank,216,Hubert H. Humphrey Center
+Humphrey School of Public Affairs,35,General Purpose Classroom,36,West Bank,216,Hubert H. Humphrey Center
+Humphrey School of Public Affairs,50A,General Purpose Classroom,24,West Bank,216,Hubert H. Humphrey Center
+Humphrey School of Public Affairs,50B,General Purpose Classroom,72,West Bank,216,Hubert H. Humphrey Center
+Humphrey School of Public Affairs,60,General Purpose Classroom,35,West Bank,216,Hubert H. Humphrey Center
+Humphrey School of Public Affairs,184,General Purpose Classroom,36,West Bank,216,Hubert H. Humphrey Center
+Humphrey School of Public Affairs,389,Departmental Classroom,18,West Bank,216,Hubert H. Humphrey Center
+Jackson Hall,2-137,General Purpose Classroom,109,East Bank,32,Jackson Hall
+Kaufert Lab,302,General Purpose Classroom,84,St. Paul,,
+Keller Hall,2-260,General Purpose Classroom,45,East Bank,165,Keller Hall
+Keller Hall,3-111,General Purpose Classroom,68,East Bank,165,Keller Hall
+Keller Hall,3-115,General Purpose Classroom,69,East Bank,165,Keller Hall
+Keller Hall,3-125,General Purpose Classroom,68,East Bank,165,Keller Hall
+Keller Hall,3-210,General Purpose Classroom,250,East Bank,165,Keller Hall
+Keller Hall,3-230,General Purpose Classroom,109,East Bank,165,Keller Hall
+Kolthoff Hall,132,General Purpose Classroom,28,East Bank,122,Kolthoff Hall
+Kolthoff Hall,133,General Purpose Classroom,28,East Bank,122,Kolthoff Hall
+Kolthoff Hall,134,General Purpose Classroom,28,East Bank,122,Kolthoff Hall
+Kolthoff Hall,135,General Purpose Classroom,28,East Bank,122,Kolthoff Hall
+Kolthoff Hall,136,General Purpose Classroom,28,East Bank,122,Kolthoff Hall
+Kolthoff Hall,137,General Purpose Classroom,30,East Bank,122,Kolthoff Hall
+Kolthoff Hall,138,General Purpose Classroom,30,East Bank,122,Kolthoff Hall
+Kolthoff Hall,139,General Purpose Classroom,30,East Bank,122,Kolthoff Hall
+Kolthoff Hall,140,General Purpose Classroom,31,East Bank,122,Kolthoff Hall
+Learning and Environmental Sciences,139A,Departmental Classroom,36,St. Paul,426,Learning & Environmental Sciences
+Learning and Environmental Sciences,139B,Departmental Classroom,30,St. Paul,426,Learning & Environmental Sciences
+Learning and Environmental Sciences,140A,General Purpose Classroom,24,St. Paul,426,Learning & Environmental Sciences
+Learning and Environmental Sciences,140B,General Purpose Classroom,28,St. Paul,426,Learning & Environmental Sciences
+Learning and Environmental Sciences,140C,General Purpose Classroom,28,St. Paul,426,Learning & Environmental Sciences
+Learning and Environmental Sciences,220,Departmental Classroom,24,St. Paul,426,Learning & Environmental Sciences
+Learning and Environmental Sciences,230,General Purpose Classroom,56,St. Paul,426,Learning & Environmental Sciences
+Lind Hall,L120,General Purpose Classroom,46,East Bank,31,Lind Hall
+Lind Hall,L122,General Purpose Classroom,49,East Bank,31,Lind Hall
+Lind Hall,L125,General Purpose Classroom,102,East Bank,31,Lind Hall
+Lind Hall,L130,General Purpose Classroom,49,East Bank,31,Lind Hall
+Lind Hall,302,General Purpose Classroom,86,East Bank,31,Lind Hall
+Mariucci Arena,141-05,Departmental Classroom,8,East Bank,176,Mariucci Arena
+Mayo Building,Auditorium,Departmental Classroom,455,East Bank,74,Mayo Building & Additions
+Mayo Building,A110,Departmental Classroom,62,East Bank,74,Mayo Building & Additions
+Mayo Building,B393,Departmental Classroom,25,East Bank,74,Mayo Building & Additions
+Mayo Building,C231,General Purpose Classroom,117,East Bank,74,Mayo Building & Additions
+Mayo Building,D199,Departmental Classroom,48,East Bank,74,Mayo Building & Additions
+Mayo Building,D325,Departmental Classroom,48,East Bank,74,Mayo Building & Additions
+Mayo Building,D330,Departmental Classroom,20,East Bank,74,Mayo Building & Additions
+Mayo Building,1250,Departmental Classroom,36,East Bank,74,Mayo Building & Additions
+Mayo Building,3-100,Departmental Classroom,124,East Bank,74,Mayo Building & Additions
+Mayo Building,3-125,Departmental Classroom,124,East Bank,74,Mayo Building & Additions
+McNamara Alumni Center,235,Departmental Classroom,40,East Bank,182,McNamara Alumni Center
+McNeal Hall,10,General Purpose Classroom,48,St. Paul,338,McNeal Hall
+McNeal Hall,33,General Purpose Classroom,178,St. Paul,338,McNeal Hall
+McNeal Hall,144,General Purpose Classroom,42,St. Paul,338,McNeal Hall
+McNeal Hall,146,General Purpose Classroom,30,St. Paul,338,McNeal Hall
+McNeal Hall,250,Departmental Classroom,30,St. Paul,338,McNeal Hall
+McNeal Hall,278,Departmental Classroom,20,St. Paul,338,McNeal Hall
+McNeal Hall,310,General Purpose Classroom,40,St. Paul,338,McNeal Hall
+McNeal Hall,316,General Purpose Classroom,48,St. Paul,338,McNeal Hall
+McNeal Hall,375,Departmental Classroom,18,St. Paul,338,McNeal Hall
+McNeal Hall,395,General Purpose Classroom,32,St. Paul,338,McNeal Hall
+Mechanical Engineering,25,General Purpose Classroom,36,East Bank,265,Mechanical Engineering Building
+Mechanical Engineering,74,Departmental Classroom,10,East Bank,265,Mechanical Engineering Building
+Mechanical Engineering,102,General Purpose Classroom,40,East Bank,265,Mechanical Engineering Building
+Mechanical Engineering,108,General Purpose Classroom,88,East Bank,265,Mechanical Engineering Building
+Mechanical Engineering,212,General Purpose Classroom,87,East Bank,265,Mechanical Engineering Building
+Mechanical Engineering,221,General Purpose Classroom,40,East Bank,265,Mechanical Engineering Building
+Mechanical Engineering,321,General Purpose Classroom,40,East Bank,265,Mechanical Engineering Building
+Mechanical Engineering,456,Departmental Classroom,30,East Bank,265,Mechanical Engineering Building
+Molecular and Cellular Biology,2-120,General Purpose Classroom,61,East Bank,186,Molecular & Cellular Biology
+Molecular and Cellular Biology,2-122,General Purpose Classroom,60,East Bank,186,Molecular & Cellular Biology
+Molecular and Cellular Biology,3-120,General Purpose Classroom,243,East Bank,186,Molecular & Cellular Biology
+Mondale Hall,N202,Departmental Classroom,18,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,N203,Departmental Classroom,8,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,N204,Departmental Classroom,18,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,N209,Departmental Classroom,18,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,3,General Purpose Classroom,40,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,5,General Purpose Classroom,24,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,7,General Purpose Classroom,40,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,15,General Purpose Classroom,52,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,20,General Purpose Classroom,102,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,30,General Purpose Classroom,110,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,35,General Purpose Classroom,52,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,40,General Purpose Classroom,110,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,45,General Purpose Classroom,52,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,50,General Purpose Classroom,110,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,55,General Purpose Classroom,52,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,65,General Purpose Classroom,52,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,170,Departmental Classroom,35,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,180,Departmental Classroom,35,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,471,Departmental Classroom,18,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,473,Departmental Classroom,20,West Bank,211,Walter F. Mondale Hall
+Mondale Hall,475,Departmental Classroom,20,West Bank,211,Walter F. Mondale Hall
+Moos Health Sciences Tower,1-104,Departmental Classroom,10,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,1-108,Departmental Classroom,12,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,1-317,Departmental Classroom,12,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,1-430,Departmental Classroom,24,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,1-435,Departmental Classroom,18,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,1-440,Departmental Classroom,14,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,1-450,Departmental Classroom,132,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,1-451,Departmental Classroom,113,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,1-455,Departmental Classroom,14,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,1-460,Departmental Classroom,14,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,2-113,Departmental Classroom,12,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,2-116,Departmental Classroom,16,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,2-118,Departmental Classroom,36,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,2-120,Departmental Classroom,15,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,2-520,Departmental Classroom,88,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,2-530,Departmental Classroom,193,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,2-580,Departmental Classroom,40,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,2-620,Departmental Classroom,227,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,2-650,Departmental Classroom,356,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,2-672,Departmental Classroom,10,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,2-680,Departmental Classroom,20,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,2-690,Departmental Classroom,115,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,3-110,General Purpose Classroom,142,East Bank,142,Malcolm Moos Health Sciences Tower
+Moos Health Sciences Tower,5-125,Departmental Classroom,112,East Bank,142,Malcolm Moos Health Sciences Tower
+Murphy Hall,15,Departmental Classroom,20,East Bank,62,Murphy Hall
+Murphy Hall,25,Departmental Classroom,20,East Bank,62,Murphy Hall
+Murphy Hall,130,General Purpose Classroom,143,East Bank,62,Murphy Hall
+Murphy Hall,214,Departmental Classroom,42,East Bank,62,Murphy Hall
+Murphy Hall,228,Departmental Classroom,30,East Bank,62,Murphy Hall
+Nelson Hall,L-110,General Purpose Classroom,174,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,L-112,General Purpose Classroom,48,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,L-113,General Purpose Classroom,54,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,L-114,General Purpose Classroom,64,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,L-118,General Purpose Classroom,46,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,L-122,General Purpose Classroom,48,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,L-126,General Purpose Classroom,48,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,1-115,Departmental Classroom,247,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,1-123,General Purpose Classroom,72,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,1-127,General Purpose Classroom,39,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,1-132,General Purpose Classroom,48,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,1-135,General Purpose Classroom,48,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,1-136,General Purpose Classroom,34,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,1-142,General Purpose Classroom,48,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,1-143,General Purpose Classroom,48,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,1-147,General Purpose Classroom,74,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,2-206,Departmental Classroom,66,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,2-207,Departmental Classroom,46,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,2-213,General Purpose Classroom,67,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,2-215,General Purpose Classroom,70,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,2-219,General Purpose Classroom,39,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,2-224,General Purpose Classroom,48,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,2-228,General Purpose Classroom,34,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,2-233,General Purpose Classroom,48,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,2-260R,Departmental Classroom,60,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,2-260T,Departmental Classroom,66,West Bank,249,Marilyn Carlson Nelson Hall
+Nelson Hall,2-260Z,Departmental Classroom,46,West Bank,249,Marilyn Carlson Nelson Hall
+Nolte Center,140,Departmental Classroom,12,East Bank,57,Nolte Center
+Nolte Center,229,Departmental Classroom,30,East Bank,57,Nolte Center
+Nolte Center,235,Departmental Classroom,16,East Bank,57,Nolte Center
+Pattee Hall,102D,Departmental Classroom,15,East Bank,3,Pattee Hall
+Pattee Hall,115,Departmental Classroom,28,East Bank,3,Pattee Hall
+Pattee Hall,202,Departmental Classroom,40,East Bank,3,Pattee Hall
+Pattee Hall,212,Departmental Classroom,12,East Bank,3,Pattee Hall
+Pattee Hall,218,Departmental Classroom,20,East Bank,3,Pattee Hall
+Peik Hall,25,Departmental Classroom,27,East Bank,267,Peik Hall
+Peik Hall,28,General Purpose Classroom,56,East Bank,267,Peik Hall
+Peik Hall,31,Departmental Classroom,27,East Bank,267,Peik Hall
+Peik Hall,40,Departmental Classroom,32,East Bank,267,Peik Hall
+Peik Hall,46,Departmental Classroom,30,East Bank,267,Peik Hall
+Peik Hall,48,Departmental Classroom,30,East Bank,267,Peik Hall
+Peik Hall,155,General Purpose Classroom,49,East Bank,267,Peik Hall
+Peik Hall,165,General Purpose Classroom,28,East Bank,267,Peik Hall
+Peik Hall,215,General Purpose Classroom,45,East Bank,267,Peik Hall
+Peik Hall,225,General Purpose Classroom,45,East Bank,267,Peik Hall
+Peik Hall,315,General Purpose Classroom,45,East Bank,267,Peik Hall
+Peik Hall,335,General Purpose Classroom,30,East Bank,267,Peik Hall
+Peik Hall,355,Departmental Classroom,44,East Bank,267,Peik Hall
+Peik Hall,365,Departmental Classroom,30,East Bank,267,Peik Hall
+Peik Hall,375,General Purpose Classroom,36,East Bank,267,Peik Hall
+Peik Hall,385,Departmental Classroom,30,East Bank,267,Peik Hall
+Peters Hall,5,Departmental Classroom,30,St. Paul,372,Peters Hall
+Peters Hall,39,Departmental Classroom,36,St. Paul,372,Peters Hall
+Peters Hall,70,Departmental Classroom,10,St. Paul,372,Peters Hall
+Peters Hall,74,Departmental Classroom,18,St. Paul,372,Peters Hall
+Peters Hall,80,Departmental Classroom,24,St. Paul,372,Peters Hall
+Peters Hall,145,General Purpose Classroom,36,St. Paul,372,Peters Hall
+Peters Hall,155,General Purpose Classroom,36,St. Paul,372,Peters Hall
+Peters Hall,280,Departmental Classroom,20,St. Paul,372,Peters Hall
+Phillips-Wangensteen Building,2-350,Departmental Classroom,16,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,2-360,Departmental Classroom,16,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,2-362,Departmental Classroom,16,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,2-364,Departmental Classroom,16,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,2-366,Departmental Classroom,16,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,2-402,Departmental Classroom,30,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,2-404,Departmental Classroom,70,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,2-470,Departmental Classroom,306,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,3-102,Departmental Classroom,10,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,3150/3152,Departmental Classroom,64,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,3-150,Departmental Classroom,32,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,3-152,Departmental Classroom,32,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,3-154,Departmental Classroom,32,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,3154/3156,Departmental Classroom,64,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,3-156,Departmental Classroom,32,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,6-210,Departmental Classroom,18,East Bank,144,Phillips-Wangensteen Building
+Phillips-Wangensteen Building,6-224,Departmental Classroom,20,East Bank,144,Phillips-Wangensteen Building
+Pillsbury Hall,114,Departmental Classroom,20,East Bank,2,Pillsbury Hall
+Pillsbury Hall,211,General Purpose Classroom,40,East Bank,2,Pillsbury Hall
+Pillsbury Hall,212,Departmental Classroom,19,East Bank,2,Pillsbury Hall
+Pillsbury Hall,214,General Purpose Classroom,40,East Bank,2,Pillsbury Hall
+Pillsbury Hall,311,General Purpose Classroom,40,East Bank,2,Pillsbury Hall
+Pillsbury Hall,312,Departmental Classroom,19,East Bank,2,Pillsbury Hall
+Pillsbury Hall,314,General Purpose Classroom,40,East Bank,2,Pillsbury Hall
+Pillsbury Hall,412,Departmental Classroom,78,East Bank,2,Pillsbury Hall
+Rapson Hall,43,General Purpose Classroom,73,East Bank,112,Ralph Rapson Hall
+Rapson Hall,45,General Purpose Classroom,80,East Bank,112,Ralph Rapson Hall
+Rapson Hall,56,General Purpose Classroom,112,East Bank,112,Ralph Rapson Hall
+Rapson Hall,58,General Purpose Classroom,46,East Bank,112,Ralph Rapson Hall
+Rapson Hall,100,General Purpose Classroom,160,East Bank,112,Ralph Rapson Hall
+Rapson Hall,109,Departmental Classroom,30,East Bank,112,Ralph Rapson Hall
+Rarig Center,550B,Departmental Classroom,15,West Bank,209,Rarig Center
+Regis Center,E110,Departmental Classroom,120,West Bank,241,Regis Center for Art (East)
+Regis Center,E231,Departmental Classroom,15,West Bank,241,Regis Center for Art (East)
+Regis Center,W121,Departmental Classroom,22,West Bank,242,Regis Center for Art (West)
+Regis Center,W132,Departmental Classroom,22,West Bank,242,Regis Center for Art (West)
+Regis Center,W137,Departmental Classroom,20,West Bank,242,Regis Center for Art (West)
+Regis Center,w217,Departmental Classroom,20,West Bank,242,Regis Center for Art (West)
+Ruttan Hall,B22,General Purpose Classroom,30,St. Paul,412,Ruttan Hall
+Ruttan Hall,B25,General Purpose Classroom,72,St. Paul,412,Ruttan Hall
+Ruttan Hall,B26,General Purpose Classroom,30,St. Paul,412,Ruttan Hall
+Ruttan Hall,B30,General Purpose Classroom,30,St. Paul,412,Ruttan Hall
+Ruttan Hall,B35,General Purpose Classroom,136,St. Paul,412,Ruttan Hall
+Ruttan Hall,B36,General Purpose Classroom,30,St. Paul,412,Ruttan Hall
+Ruttan Hall,B42,General Purpose Classroom,30,St. Paul,412,Ruttan Hall
+Ruttan Hall,B45,General Purpose Classroom,223,St. Paul,412,Ruttan Hall
+Ruttan Hall,135B,Departmental Classroom,30,St. Paul,412,Ruttan Hall
+Ruttan Hall,143,General Purpose Classroom,56,St. Paul,412,Ruttan Hall
+Scott Hall,2,Departmental Classroom,20,East Bank,40,Scott Hall
+Scott Hall,4,General Purpose Classroom,50,East Bank,40,Scott Hall
+Shevlin Hall,20,Departmental Classroom,90,East Bank,21,Shevlin Hall
+Shevlin Hall,110,Departmental Classroom,52,East Bank,21,Shevlin Hall
+Shevlin Hall,125,Departmental Classroom,15,East Bank,21,Shevlin Hall
+Smith Hall,100,General Purpose Classroom,357,East Bank,35,Smith Hall
+Smith Hall,111,General Purpose Classroom,24,East Bank,35,Smith Hall
+Smith Hall,121,General Purpose Classroom,26,East Bank,35,Smith Hall
+Smith Hall,231,General Purpose Classroom,114,East Bank,35,Smith Hall
+Smith Hall,331,General Purpose Classroom,114,East Bank,35,Smith Hall
+Social Science Building,360,Departmental Classroom,20,West Bank,202,Social Sciences Building
+Social Science Building,1114,Departmental Classroom,41,West Bank,202,Social Sciences Building
+Social Science Building,1183,Departmental Classroom,15,West Bank,202,Social Sciences Building
+Social Science Building,1314,Departmental Classroom,20,West Bank,202,Social Sciences Building
+Social Science Building,1383,Departmental Classroom,15,West Bank,202,Social Sciences Building
+Soil Science,S415,Departmental Classroom,28,St. Paul,382,Soil Science Building
+Tate Hall,B20,General Purpose Classroom,150,East Bank,49,Tate Hall
+Tate Hall,B45,General Purpose Classroom,32,East Bank,49,Tate Hall
+Tate Hall,B50,General Purpose Classroom,252,East Bank,49,Tate Hall
+Tate Hall,B55,General Purpose Classroom,32,East Bank,49,Tate Hall
+Tate Hall,B65,General Purpose Classroom,48,East Bank,49,Tate Hall
+Tate Hall,B85,General Purpose Classroom,36,East Bank,49,Tate Hall
+Tate Hall,101,General Purpose Classroom,150,East Bank,49,Tate Hall
+Tate Hall,105,General Purpose Classroom,150,East Bank,49,Tate Hall
+Tate Hall,110,General Purpose Classroom,70,East Bank,49,Tate Hall
+Tate Hall,120,General Purpose Classroom,43,East Bank,49,Tate Hall
+Veterinary Science,145,Departmental Classroom,80,St. Paul,374,Veterinary Science Building
+Veterinary Science,215,Departmental Classroom,40,St. Paul,374,Veterinary Science Building
+Vincent Hall,1,General Purpose Classroom,36,East Bank,60,Vincent Hall
+Vincent Hall,2,General Purpose Classroom,30,East Bank,60,Vincent Hall
+Vincent Hall,6,General Purpose Classroom,30,East Bank,60,Vincent Hall
+Vincent Hall,16,General Purpose Classroom,152,East Bank,60,Vincent Hall
+Vincent Hall,20,General Purpose Classroom,24,East Bank,60,Vincent Hall
+Vincent Hall,113,General Purpose Classroom,30,East Bank,60,Vincent Hall
+Vincent Hall,206,General Purpose Classroom,24,East Bank,60,Vincent Hall
+Vincent Hall,207,General Purpose Classroom,24,East Bank,60,Vincent Hall
+Vincent Hall,209,General Purpose Classroom,20,East Bank,60,Vincent Hall
+Vincent Hall,211,General Purpose Classroom,30,East Bank,60,Vincent Hall
+Vincent Hall,213,General Purpose Classroom,20,East Bank,60,Vincent Hall
+Vincent Hall,301,General Purpose Classroom,24,East Bank,60,Vincent Hall
+Vincent Hall,311,General Purpose Classroom,30,East Bank,60,Vincent Hall
+Vincent Hall,313,General Purpose Classroom,20,East Bank,60,Vincent Hall
+Vincent Hall,364,General Purpose Classroom,24,East Bank,60,Vincent Hall
+West Bank Skyway,Auditorium-20,General Purpose Classroom,140,West Bank,212,West Bank Skyway
+Willey Hall,125,General Purpose Classroom,362,West Bank,207,Willey Hall
+Willey Hall,175,General Purpose Classroom,696,West Bank,207,Willey Hall
+Wulling Hall,220,General Purpose Classroom,26,East Bank,6,Wulling Hall
+Wulling Hall,240,General Purpose Classroom,36,East Bank,6,Wulling Hall
+Wulling Hall,250,General Purpose Classroom,24,East Bank,6,Wulling Hall

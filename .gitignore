@@ -1,0 +1,7 @@
+data/*
+!data/rooms.csv
+!data/schedule_pdfs/
+venv/
+__pycache__/
+.DS_Store
+.ipynb_checkpoints/
