@@ -9,7 +9,7 @@ We study whether moving evening classes into fewer University of Minnesota build
 | File | What it does |
 |---|---|
 | `umn_data.py` | Downloads and cleans all the data, and builds the inputs for the optimization |
-| `analysis.ipynb` | Step 1: predicts the cost of each building-hour and saves the costs for the optimization |
+| `analysis.ipynb` | Calculates building-hour costs, compares Spring and Fall room assignments, and displays the pilot moves and savings |
 | `data/rooms.csv` | 535 classrooms from UMN Room Search, with type, capacity and meter building ID |
 | `data/schedule_pdfs/` | Archived class schedule PDFs (Fall 2025, Spring 2026, Fall 2026) |
 | `data/raw/building_hourly.csv` | Hourly building meter readings, stored with Git LFS |
@@ -52,7 +52,7 @@ pip install -r requirements.txt
    Builds `data/analysis_hourly.csv`. Class days come from `TERMS` in `umn_data.py` (from the One Stop academic calendar). Electric cost uses 40% of the full rate (`ELEC_FACTOR`), because evening savings don't lower the daytime demand peak.
 7. **Optimization inputs:** `python3 umn_data.py step2`
    Saves the Fall 2026 evening sections, candidate rooms and fixed building-hours to `data/step2/`.
-8. **Cost model:** run all cells of `analysis.ipynb` from the project folder. It compares three models on Fall 2026 and saves `data/step2/building_cost.csv`.
+8. **Run the notebook.** Open `analysis.ipynb` from the project folder with a Python 3.10+ kernel using `requirements.txt`, then choose **Run All**. It compares three cost models, builds prices for Spring and Fall 2026, and solves the evening, expanded and strict-seat schedules in Python. The final figure and the `changes` room-assignment table are in the notebook. Reproducing the reported results uses the saved TwoStop listings and utility rates from steps 4–5.
 
 ## Files in `data/`
 
@@ -73,4 +73,4 @@ pip install -r requirements.txt
 
 ## AI use
 
-
+The notebook’s AI acknowledgement describes Codex’s contributions to the modeling and verification.

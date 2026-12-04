@@ -2,6 +2,7 @@ requests
 pandas
 pypdf
 numpy
+scipy>=1.9
 statsmodels
 scikit-learn
 matplotlib
