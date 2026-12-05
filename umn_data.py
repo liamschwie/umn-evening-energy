@@ -1,28 +1,18 @@
+"""Prepare the data for our evening classroom project.
+
+Run python umn_data.py with one of these commands:
+    meters      download and combine the UMN meter readings
+    weather     download hourly weather
+    schedule    read the saved schedule PDFs
+    enrollment  read the saved TwoStop pages
+    combine     make data/analysis_hourly.csv
+    step2       make the Fall 2026 room and schedule inputs
+
+The README has the steps and the files you need.
 """
-Downloads and cleans the data for our IE 5533 project.
 
-Run these in order:
-    python umn_data.py meters      building energy use, from the UMN Energy Management dashboards
-    python umn_data.py weather     hourly weather, from Open-Meteo
-    python umn_data.py schedule    class schedules, from the PDFs in data/schedule_pdfs/
-    python umn_data.py enrollment  enrollment per section, from TwoStop pages saved in data/twostop/
-    python umn_data.py combine     one table with energy, cost, weather and classes
-    python umn_data.py step2       inputs for the optimization (Fall 2026 evening sections, rooms, fixed hours)
 
-Inputs that come with the repo, in the data/ folder:
-    rooms.csv             Room Search classrooms, with the meter building id of each room
-    schedule_pdfs/        archived class schedule PDFs (Fall 2025, Spring 2026, Fall 2026)
-
-Files it makes in the data/ folder:
-    analysis_hourly.csv   energy + cost + weather + classes in session, one row per building per hour
-    schedules.csv         classes, one row per class meeting (all terms)
-    enrollment.csv        enrolled and cap for each section (from the saved TwoStop pages)
-    step2/                sections.csv, rooms.csv, fixed_hours.csv for the optimization
-    raw/                  saved downloads and in-between files (building_hourly.csv, weather_hourly.csv,
-                          buildings.csv, meters.csv), so nothing gets downloaded twice
-
-Needs: pip install requests pypdf
-"""
+from collections import defaultdict, namedtuple
 import csv
 import glob
 import gzip
@@ -32,10 +22,11 @@ import re
 import sys
 import time
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import requests
 
-# ---------------------------------------------------------------- settings
+# Settings
 
 START = "2024-09-01"
 END = "2026-11-29"
@@ -51,48 +42,35 @@ KBTU = {"elec": 3.412, "solar": 3.412, "steam": 1.112, "cw": 12.0}
 UNITS = {"elec": "elec_kw", "solar": "solar_kw", "steam": "steam_lb_per_hr", "cw": "cw_tons"}
 
 
-# ---------------------------------------------------------------- small helpers
+# CSV and time helpers
 
 def read_gz(path):
-    f = gzip.open(path, "rt")
-    data = json.load(f)
-    f.close()
-    return data
+    with gzip.open(path, "rt") as f:
+        return json.load(f)
 
 
 def read_csv(path):
-    f = open(path, newline="")
-    rows = list(csv.DictReader(f))
-    f.close()
-    return rows
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
 
 
 def write_csv(path, columns, rows):
-    f = open(path, "w", newline="")
-    writer = csv.writer(f, lineterminator="\n")
-    writer.writerow(columns)
-    for row in rows:
-        line = []
-        for column in columns:
-            value = row.get(column)
-            if value is None:
-                value = ""
-            line.append(value)
-        writer.writerow(line)
-    f.close()
+    with open(path, "w", newline="") as f:
+        writer = csv.DictWriter(f, columns, lineterminator="\n", extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 TIMES = {}
 
 
 def to_time(text):
-    """'2026-10-27T13:00:00' -> a datetime (remembered, because the same times come up millions of times)"""
     if text not in TIMES:
         TIMES[text] = datetime.fromisoformat(text)
     return TIMES[text]
 
 
-# ================================================================ meters
+# Meter readings
 
 # Which lists in the dashboard's building data hold which meters (found in the dashboard's JavaScript).
 #  - "add" meters get added up. "deduct" meters measure energy passed on to another building, so they get subtracted.
@@ -115,17 +93,16 @@ METER_LISTS = [
 
 
 def get_meter_list():
-    """Every building and its meters -> data/raw/buildings.csv and data/raw/meters.csv. Returns the meters we want."""
     path = "data/raw/buildingdata.json"   # delete this file to download the building list again
     if not os.path.exists(path):
         os.makedirs("data/raw", exist_ok=True)
         r = requests.get(METERS_URL + "api/buildingdata", headers=HEADERS, timeout=180)
-        f = open(path, "w")
-        json.dump(r.json(), f)
-        f.close()
-    f = open(path)
-    buildings = json.load(f)
-    f.close()
+        buildings = r.json()
+        with open(path, "w") as f:
+            json.dump(buildings, f)
+    else:
+        with open(path) as f:
+            buildings = json.load(f)
 
     meters = []
     for b in buildings:
@@ -133,10 +110,7 @@ def get_meter_list():
             is_counter = "Consum" in field
             if is_counter and b.get(resource + "IDs"):
                 continue   # the building has a regular meter for this, so skip the running total
-            meter_list = b.get(field)
-            if meter_list is None:
-                meter_list = []
-            for meter in meter_list:
+            for meter in b.get(field) or []:
                 # some ids come with a multiplier, like "001-CW-R01*0.5"
                 parts = meter.split("*")
                 scale = 1.0
@@ -148,83 +122,48 @@ def get_meter_list():
     write_csv("data/raw/meters.csv", ["building_id", "building_name", "resource", "role", "api", "is_counter",
                                   "meter_id", "scale"], meters)
 
-    # building info (size, type, ...): every field that isn't a list
-    columns = []
-    for b in buildings:
-        for key in b:
-            if not isinstance(b[key], (list, dict)) and key not in columns:
-                columns.append(key)
     rows = []
+    columns = {}
     for b in buildings:
-        row = {}
-        for key in columns:
-            if key in b and not isinstance(b[key], (list, dict)):
-                row[key] = b[key]
+        row = {key: value for key, value in b.items() if not isinstance(value, (list, dict))}
         rows.append(row)
-    write_csv("data/raw/buildings.csv", columns, rows)
+        columns.update(row)
+    write_csv("data/raw/buildings.csv", list(columns), rows)
 
-    # only keep the buildings that have rooms in rooms.csv
-    wanted = []
-    for room in read_csv(ROOMS_FILE):
-        if room["meter_bldg_id"] != "":
-            wanted.append(room["meter_bldg_id"])
-    keep = []
-    for m in meters:
-        if m["building_id"] in wanted:
-            keep.append(m)
-    return keep
+    wanted = {room["meter_bldg_id"] for room in read_csv(ROOMS_FILE)} - {""}
+    return [m for m in meters if m["building_id"] in wanted]
 
 
 def download_history(meters):
-    """Download hourly history for all meters, 31 days and 20 meters per request.
-    Each response is saved, so running this again only downloads what's missing."""
-    # Which meters do we already have, for which dates? Every saved file lists its meters.
-    have = {}
+    have = defaultdict(set)
     for path in glob.glob("data/raw/history/*/*.json.gz"):
         saved = read_gz(path)
-        key = (saved["api"], saved["start"], saved["end"])
-        if key not in have:
-            have[key] = []
-        for meter_id in saved["ids"]:
-            have[key].append(meter_id)
+        have[saved["api"], saved["start"], saved["end"]].update(saved["ids"])
 
-    # split START..END into 31-day chunks
-    chunks = []
-    day = datetime.strptime(START, "%Y-%m-%d").date()
-    last_day = datetime.strptime(END, "%Y-%m-%d").date()
-    while day <= last_day:
-        chunk_end = day + timedelta(days=30)
-        if chunk_end > last_day:
-            chunk_end = last_day
-        chunks.append([day, chunk_end])
-        day = chunk_end + timedelta(days=1)
-
-    for start, end in chunks:
+    start = datetime.fromisoformat(START).date()
+    last_day = datetime.fromisoformat(END).date()
+    while start <= last_day:
+        end = min(start + timedelta(days=30), last_day)
         for api in ["scada", "modbus"]:
-            already = have.get((api, str(start), str(end)), [])
-            missing = []
-            for m in meters:
-                if m["api"] == api and m["meter_id"] not in already and m["meter_id"] not in missing:
-                    missing.append(m["meter_id"])
-            missing.sort()
+            ids = {m["meter_id"] for m in meters if m["api"] == api}
+            missing = sorted(ids - have[api, str(start), str(end)])
             for i in range(0, len(missing), 20):
                 download_batch(api, missing[i:i + 20], start, end)
+        start = end + timedelta(days=1)
 
 
 def download_batch(api, ids, start, end):
     time.sleep(2)   # be polite to the server
-    params = []
+    url = METERS_URL + "api/gethistory/"
     if api == "scada":
-        url = METERS_URL + "api/gethistory/scada/demand"
-        for meter_id in ids:
-            params.append(("trid", meter_id))
+        url += "scada/demand"
+        id_key = "trid"
     else:
-        url = METERS_URL + "api/gethistory/modbus"
-        for meter_id in ids:
-            params.append(("meterId", meter_id))
-    params.append(("startTime", str(start) + "T00:00:00"))
-    params.append(("endTime", str(end) + "T23:59:00"))
-    params.append(("frequencyMin", "60"))
+        url += "modbus"
+        id_key = "meterId"
+    params = [(id_key, meter_id) for meter_id in ids]
+    params += [("startTime", f"{start}T00:00:00"), ("endTime", f"{end}T23:59:00"),
+               ("frequencyMin", "60")]
     try:
         r = requests.get(url, params=params, headers=HEADERS, timeout=180)
         r.raise_for_status()
@@ -235,250 +174,162 @@ def download_batch(api, ids, start, end):
     folder = "data/raw/history/" + api
     os.makedirs(folder, exist_ok=True)
     n = 0
-    while os.path.exists(folder + "/" + str(start) + "_" + str(end) + "_" + str(n) + ".json.gz"):
+    while os.path.exists(f"{folder}/{start}_{end}_{n}.json.gz"):
         n += 1
-    f = gzip.open(folder + "/" + str(start) + "_" + str(end) + "_" + str(n) + ".json.gz", "wt")
-    json.dump({"api": api, "start": str(start), "end": str(end), "ids": ids, "response": r.json()}, f)
-    f.close()
-    print("  " + api, start, "to", end, ": got", len(r.json()), "of", len(ids), "meters")
+    response = r.json()
+    with gzip.open(f"{folder}/{start}_{end}_{n}.json.gz", "wt") as f:
+        json.dump({"api": api, "start": str(start), "end": str(end), "ids": ids, "response": response}, f)
+    print("  " + api, start, "to", end, ": got", len(response), "of", len(ids), "meters")
 
 
 def meter_hours(readings, is_counter):
-    """One meter's readings {time: value} -> {hour: value}, with gaps of 3 hours or less filled in."""
     times = sorted(readings)
-
-    # Running-total meters: usage rate = change in the total / hours until the next reading
     if is_counter:
+        # Divide the change in the running total by the time between readings.
         rates = {}
-        for i in range(len(times)):
-            rates[times[i]] = None
-            if i + 1 < len(times) and readings[times[i]] is not None and readings[times[i + 1]] is not None:
-                change = readings[times[i + 1]] - readings[times[i]]
-                hours = (to_time(times[i + 1]) - to_time(times[i])).total_seconds() / 3600
-                if change >= 0 and hours <= 2:   # otherwise the counter reset, or there's a gap in the data
-                    rates[times[i]] = change / hours
+        for t, next_time in zip(times, times[1:]):
+            if readings[t] is None or readings[next_time] is None:
+                continue
+            change = readings[next_time] - readings[t]
+            hours = (to_time(next_time) - to_time(t)).total_seconds() / 3600
+            if change >= 0 and hours <= 2:
+                rates[t] = change / hours
         readings = rates
 
-    # average the readings in each hour (with hourly data there's usually just one)
-    sums = {}
-    counts = {}
+    sums, counts = defaultdict(float), defaultdict(int)
     for t in times:
-        if readings[t] is None:
-            continue
-        hour = t[:13] + ":00:00"
-        if hour not in sums:
-            sums[hour] = 0.0
-            counts[hour] = 0
-        sums[hour] += readings[t]
-        counts[hour] += 1
-    hourly = {}
-    for hour in sums:
-        hourly[hour] = sums[hour] / counts[hour]
+        value = readings.get(t)
+        if value is not None:
+            hour = t[:13] + ":00:00"
+            sums[hour] += value
+            counts[hour] += 1
+    hourly = {hour: sums[hour] / counts[hour] for hour in sums}
 
-    # drop impossible spikes (glitches like a running total jumping by billions): anything over
-    # 10 times this meter's 99th percentile. Real peaks are at most a few times the 99th percentile.
     if len(hourly) > 100:
-        values = sorted(hourly.values())
-        p99 = values[int(len(values) * 0.99)]
+        p99 = sorted(hourly.values())[int(len(hourly) * 0.99)]
         if p99 > 0:
-            for hour in list(hourly):
-                if hourly[hour] > 10 * p99:
+            for hour, value in list(hourly.items()):
+                if value > 10 * p99:
                     del hourly[hour]
 
-    # fill gaps of 3 hours or less with a straight line between the readings on each side
+    # Fill gaps of up to 3 hours using the readings at both ends.
     hours = sorted(hourly)
-    for i in range(len(hours) - 1):
-        before = to_time(hours[i])
-        after = to_time(hours[i + 1])
+    for first, last in zip(hours, hours[1:]):
+        before, after = to_time(first), to_time(last)
         gap = int((after - before).total_seconds() / 3600) - 1
         if 1 <= gap <= 3:
-            slope = (hourly[hours[i + 1]] - hourly[hours[i]]) / (gap + 1)
+            slope = (hourly[last] - hourly[first]) / (gap + 1)
             for k in range(1, gap + 1):
                 hour = (before + timedelta(hours=k)).strftime("%Y-%m-%dT%H:00:00")
-                hourly[hour] = slope * k + hourly[hours[i]]
+                hourly[hour] = slope * k + hourly[first]
     return hourly
 
 
 def build_hourly_table(meters):
-    """Meter readings -> data/raw/building_hourly.csv: one row per building per hour."""
-    wanted = set()
-    counters = set()
-    for m in meters:
-        wanted.add(m["meter_id"])
-        if m["is_counter"]:
-            counters.add(m["meter_id"])
-
-    # 1. every saved reading: readings[meter][time] = value (None for a bad reading)
-    readings = {}
+    wanted = {m["meter_id"] for m in meters}
+    counters = {m["meter_id"] for m in meters if m["is_counter"]}
+    readings = defaultdict(dict)
     for path in glob.glob("data/raw/history/*/*.json.gz"):
         for meter in read_gz(path)["response"]:
             meter_id = meter["Id"]
-            if meter_id not in wanted or len(meter["Values"]) == 0:
+            if meter_id not in wanted or not meter["Values"]:
                 continue
-            if meter_id not in readings:
-                readings[meter_id] = {}
+            values = readings[meter_id]
             for reading in meter["Values"]:
-                t = sys.intern(reading["t"])   # intern = store each time text once, saves a lot of memory
-                if t in readings[meter_id]:
-                    continue   # overlapping downloads repeat some readings
-                if reading["q"] != 0 or reading["v"] is None:
-                    readings[meter_id][t] = None   # q is a quality flag: anything other than 0 is a bad reading
-                else:
-                    readings[meter_id][t] = float(reading["v"])
+                t = sys.intern(reading["t"])
+                if t not in values:
+                    v = reading["v"]
+                    values[t] = float(v) if reading["q"] == 0 and v is not None else None
 
-    # 2. one value per meter per hour
     hourly = {}
     for meter_id in sorted(readings):
-        hours = meter_hours(readings[meter_id], meter_id in counters)
-        if len(hours) > 0:
+        hours = meter_hours(readings.pop(meter_id), meter_id in counters)
+        if hours:
             hourly[meter_id] = hours
-        readings[meter_id] = None   # done with this meter, free the memory
-
-    # 3. Meters that never reported anything are left out (the dashboard skips them too).
-    never = []
-    for m in meters:
-        if m["meter_id"] not in hourly and m["meter_id"] not in never:
-            never.append(m["meter_id"])
-    if len(never) > 0:
+    never = wanted - hourly.keys()
+    if never:
         print("Ignoring meters that never reported:", ", ".join(sorted(never)))
-    links = []
-    for m in meters:
-        if m["meter_id"] not in never:
-            links.append(m)
 
-    # 4. A meter that went silent for good (nothing in the final week) stops counting after its last reading.
-    last_hour = {}
-    for meter_id in hourly:
-        last_hour[meter_id] = max(hourly[meter_id])
-    data_end = to_time(max(last_hour.values()))
+    last_hour = {meter_id: max(hours) for meter_id, hours in hourly.items()}
+    cutoff = to_time(max(last_hour.values())) - timedelta(days=7)
     stopped = {}
-    for meter_id in sorted(last_hour):
-        if to_time(last_hour[meter_id]) < data_end - timedelta(days=7):
-            stopped[meter_id] = last_hour[meter_id]
-            print("Meter", meter_id, "stopped reporting after", last_hour[meter_id].replace("T", " "))
+    for meter_id, hour in last_hour.items():
+        if to_time(hour) < cutoff:
+            stopped[meter_id] = hour
+            print("Meter", meter_id, "stopped reporting after", hour.replace("T", " "))
 
-    # 5. add up each building's meters, one building at a time
-    all_resources = []
-    for link in links:
-        if link["resource"] not in all_resources:
-            all_resources.append(link["resource"])
-    all_resources.sort()
+    buildings = defaultdict(list)
+    for m in meters:
+        if m["meter_id"] in hourly:
+            buildings[m["building_id"]].append(m)
+    resources = sorted({m["resource"] for links in buildings.values() for m in links})
     columns = ["building_id", "building_name", "hour"]
-    for r in all_resources:
-        columns.append(UNITS[r])
-    for r in all_resources:
-        columns.append(r + "_complete")
-    columns.append("total_kbtu")
-    columns.append("all_complete")
+    columns += [UNITS[r] for r in resources] + [r + "_complete" for r in resources]
+    columns += ["total_kbtu", "all_complete"]
 
-    building_ids = []
-    for link in links:
-        if link["building_id"] not in building_ids:
-            building_ids.append(link["building_id"])
-    building_ids.sort()
+    n_rows, coverage = 0, {}
+    with open("data/raw/building_hourly.csv", "w", newline="") as f:
+        writer = csv.DictWriter(f, columns, lineterminator="\n")
+        writer.writeheader()
+        for building, links in sorted(buildings.items()):
+            links.sort(key=lambda m: m["meter_id"])
+            by_resource = defaultdict(list)
+            for m in links:
+                by_resource[m["resource"]].append(m)
 
-    # rows get written to the file as we go (holding all 1.4 million at once would use a lot of memory)
-    out_file = open("data/raw/building_hourly.csv", "w", newline="")
-    writer = csv.writer(out_file, lineterminator="\n")
-    writer.writerow(columns)
-    n_rows = 0
-    coverage = {}
-    for building_id in building_ids:
-        my_links = []
-        for link in links:
-            if link["building_id"] == building_id:
-                my_links.append(link)
-        my_links.sort(key=lambda link: link["meter_id"])
-        name = my_links[0]["building_name"]
-
-        # totals[resource][hour] = [value, complete]
-        totals = {}
-        my_resources = []
-        for link in my_links:
-            if link["resource"] not in my_resources:
-                my_resources.append(link["resource"])
-        for resource in my_resources:
-            res_links = []
-            meter_ids = []
-            for link in my_links:
-                if link["resource"] == resource:
-                    res_links.append(link)
-                    if link["meter_id"] not in meter_ids:
-                        meter_ids.append(link["meter_id"])
-            hours = set()
-            for meter_id in meter_ids:
-                for hour in hourly[meter_id]:
-                    hours.add(hour)
-
-            totals[resource] = {}
-            for hour in hours:
-                value = 0.0
-                reported = set()
-                for link in res_links:
-                    v = hourly[link["meter_id"]].get(hour)
-                    if v is not None:
-                        v = v * link["scale"]       # meter multiplier
-                        if link["role"] == "deduct":
-                            v = v * -1              # energy passed on to another building
-                        value += v
-                        reported.add(link["meter_id"])
-                # an hour is complete when every meter of this building and utility reported
-                expected = len(meter_ids)
+            totals = {}
+            for resource, group in by_resource.items():
+                meter_ids = {m["meter_id"] for m in group}
+                hours = set()
                 for meter_id in meter_ids:
-                    if meter_id in stopped and hour > stopped[meter_id]:
-                        expected -= 1
-                if value < 0:
-                    value = 0.0   # the dashboard doesn't allow negative totals either
-                totals[resource][hour] = [value, len(reported) == expected]
+                    hours.update(hourly[meter_id])
 
-        # one row per hour
-        all_hours = set()
-        for resource in totals:
-            for hour in totals[resource]:
-                all_hours.add(hour)
-        daily = {}   # day -> [complete hours, all hours], for the coverage numbers
-        for hour in sorted(all_hours):
-            row = {"building_id": building_id, "building_name": name, "hour": hour.replace("T", " ")}
-            n_complete = 0
-            for resource in all_resources:
-                if resource in totals and hour in totals[resource]:
-                    row[UNITS[resource]] = totals[resource][hour][0]
-                    row[resource + "_complete"] = totals[resource][hour][1]
-                    if totals[resource][hour][1]:
-                        n_complete += 1
-            total = 0.0
-            for resource in ["elec", "solar", "steam", "cw"]:
-                if resource in all_resources:
-                    value = row.get(UNITS[resource])
-                    if value is None:
-                        value = 0
-                    total += value * KBTU[resource]
-            row["total_kbtu"] = total
-            row["all_complete"] = n_complete == len(my_resources)   # every utility this building has was complete
-            line = []
-            for column in columns:
-                line.append(row.get(column, ""))
-            writer.writerow(line)
-            n_rows += 1
+                totals[resource] = {}
+                for hour in hours:
+                    value, reported = 0.0, set()
+                    for m in group:
+                        reading = hourly[m["meter_id"]].get(hour)
+                        if reading is not None:
+                            reading *= m["scale"]
+                            if m["role"] == "deduct":
+                                reading *= -1
+                            value += reading
+                            reported.add(m["meter_id"])
+                    # Meters that went silent stop counting after their last reading.
+                    expected = sum(m not in stopped or hour <= stopped[m] for m in meter_ids)
+                    totals[resource][hour] = (max(value, 0.0), len(reported) == expected)
 
-            day = hour[:10]
-            if day not in daily:
-                daily[day] = [0, 0]
-            if row["all_complete"]:
-                daily[day][0] += 1
-            daily[day][1] += 1
-        coverage[building_id] = coverage_numbers(daily, min(all_hours), max(all_hours))
+            all_hours = set()
+            for hours in totals.values():
+                all_hours.update(hours)
+            daily = defaultdict(lambda: [0, 0])
+            for hour in sorted(all_hours):
+                row = {"building_id": building, "building_name": links[0]["building_name"],
+                       "hour": hour.replace("T", " ")}
+                complete = 0
+                total = 0.0
+                for resource in KBTU:
+                    if resource in totals and hour in totals[resource]:
+                        value, reported = totals[resource][hour]
+                        row[UNITS[resource]] = value
+                        row[resource + "_complete"] = reported
+                        complete += reported
+                        total += value * KBTU[resource]
+                row["total_kbtu"] = total
+                row["all_complete"] = complete == len(totals)
+                writer.writerow(row)
+                n_rows += 1
+                daily[hour[:10]][0] += row["all_complete"]
+                daily[hour[:10]][1] += 1
+            coverage[building] = coverage_numbers(daily, min(all_hours), max(all_hours))
 
-    out_file.close()
     print("Saved", n_rows, "building-hours to data/raw/building_hourly.csv")
     save_coverage(coverage)
 
 
 def coverage_numbers(daily, first, last):
     days = sorted(daily)
-    shares = []
-    for day in days:
-        shares.append(daily[day][0] / daily[day][1])   # share of complete hours that day
+    shares = [daily[day][0] / daily[day][1] for day in days]
     # "complete since" = the earliest day from which the rest of the data is at least 95% complete
     since = None
     total = 0.0
@@ -491,34 +342,25 @@ def coverage_numbers(daily, first, last):
 
 
 def save_coverage(coverage):
-    """Add the coverage numbers as columns of data/raw/buildings.csv"""
     new_columns = ["data_first", "data_last", "pct_complete", "complete_since"]
-    f = open("data/raw/buildings.csv", newline="")
-    reader = csv.DictReader(f)
-    columns = []
-    for column in reader.fieldnames:
-        if column not in new_columns:
-            columns.append(column)
-    rows = list(reader)
-    f.close()
-    for row in rows:
-        for column in new_columns:
-            row[column] = None
-            if row["id"] in coverage:
-                row[column] = coverage[row["id"]][column]
-    write_csv("data/raw/buildings.csv", columns + new_columns, rows)
-
-    print("Buildings under 95% complete (see data/raw/buildings.csv):")
+    path = "data/raw/buildings.csv"
+    with open(path, newline="") as f:
+        reader = csv.DictReader(f)
+        columns = [c for c in reader.fieldnames if c not in new_columns]
+        rows = list(reader)
     low = []
     for row in rows:
+        for c in new_columns:
+            row[c] = coverage.get(row["id"], {}).get(c)
         if row["pct_complete"] is not None and row["pct_complete"] < 95:
             low.append(row)
-    low.sort(key=lambda row: row["pct_complete"])
-    for row in low:
+    write_csv(path, columns + new_columns, rows)
+    print("Buildings under 95% complete (see data/raw/buildings.csv):")
+    for row in sorted(low, key=lambda row: row["pct_complete"]):
         print("  ", row["id"], row["name"], row["pct_complete"], "complete since", row["complete_since"])
 
 
-# ================================================================ weather
+# Weather
 
 def get_weather():
     params = {"latitude": 44.974, "longitude": -93.232,   # Minneapolis East Bank
@@ -529,10 +371,7 @@ def get_weather():
     r = requests.get(WEATHER_URL, params=params, timeout=120)
     r.raise_for_status()
     data = r.json()["hourly"]
-    columns = ["hour"]
-    for key in data:
-        if key != "time":
-            columns.append(key)
+    columns = ["hour"] + [key for key in data if key != "time"]
     rows = []
     for i in range(len(data["time"])):
         row = {"hour": data["time"][i].replace("T", " ") + ":00"}   # "2024-09-01T00:00" -> "2024-09-01 00:00:00"
@@ -543,7 +382,7 @@ def get_weather():
     print("Saved", len(rows), "hours to data/raw/weather_hourly.csv")
 
 
-# ================================================================ class schedules
+# Class schedules
 
 # Schedule PDF building names that don't match rooms.csv, with their meter building id ("" = no meter).
 BUILDING_IDS = {
@@ -574,13 +413,9 @@ SCHEDULE_COLUMNS = ["term", "subject", "catalog_nbr", "title", "class_nbr", "sec
 
 
 def pdf_to_lines(path):
-    """Text of the PDF, one line per list item, without the header/footer printed on every page."""
     from pypdf import PdfReader
-    text = ""
-    for page in PdfReader(path).pages:
-        page_text = page.extract_text()
-        if page_text:
-            text += page_text + "\n"
+    pages = [page.extract_text() for page in PdfReader(path).pages]
+    text = "\n".join(page for page in pages if page)
     term = re.search(r"Twin Cities Campus\s+(Fall|Spring|Summer),?\s+(\d{4})", text)
     lines = []
     for line in text.split("\n"):
@@ -596,8 +431,7 @@ def pdf_to_lines(path):
 
 
 def find_sections(lines):
-    """Group the lines into sections. A section starts like '28632 001 LEC,' and ends with '<credits> cr.'
-    Subject lines look like 'Accounting (ACCT)' and course lines like '2051 Introduction to Financial Reporting'."""
+    # Sections start with a class number and finish with the credits.
     found = []
     subject = None
     course = None
@@ -636,26 +470,20 @@ def find_sections(lines):
 
 
 def parse_section(text):
-    """'28632 001 LEC, 15:35-16:25 M, Health Sciences Edu Ctr 3-110, In Person; Scott Simpson ; 1 cr.'
-    -> section info + a list of meetings [start, end, days, location]."""
     first = re.match(r"^(\d{5}) (\S+) ([A-Z]{3}),", text)
     body = text.split(",", 1)[1].strip()
     credits = re.search(r";\s*([\d.]+(?:\s*-\s*[\d.]+)?)\s*cr\.$", body)
     if credits:
         body = body[:credits.start()]
     meetings_part, _, instructors = body.partition(";")
-    pieces = []   # time+days, location, time+days, location, ..., mode
-    for piece in meetings_part.split(","):
-        pieces.append(piece.strip())
+    pieces = [piece.strip() for piece in meetings_part.split(",")]
     meetings = []
     i = 0
     while i < len(pieces) - 1:
         time_match = re.match(r"^(\d\d:\d\d)-(\d\d:\d\d)\s*([A-Za-z]*)$", pieces[i])
         if time_match:
-            location = ""
-            if i + 1 < len(pieces) - 1:
-                location = pieces[i + 1]
-            meetings.append([time_match.group(1), time_match.group(2), time_match.group(3), location])
+            location = pieces[i + 1] if i + 1 < len(pieces) - 1 else ""
+            meetings.append([*time_match.groups(), location])
             i += 2
         else:
             if len(meetings) > 0:   # a location name that had a comma in it
@@ -669,8 +497,7 @@ def parse_section(text):
 
 
 def split_location(location):
-    """'Health Sciences Edu Ctr 3-110' -> ['room', 'Health Sciences Edu Ctr', '3-110'].
-    The room is the last word with a number in it; everything before it is the building."""
+    # For example: Health Sciences Edu Ctr 3-110.
     low = location.lower()
     if location == "":
         return ["none", "", ""]
@@ -682,11 +509,7 @@ def split_location(location):
         return ["TBA", "", ""]
     words = location.split(" ")
     for i in range(len(words) - 1, 0, -1):
-        has_number = False
-        for ch in words[i]:
-            if ch.isdigit():
-                has_number = True
-        if has_number:
+        if any(ch.isdigit() for ch in words[i]):
             return ["room", " ".join(words[:i]), " ".join(words[i:])]
     for name in sorted(BUILDING_IDS, key=len, reverse=True):   # rooms without a number, like "... Auditori"
         if location.startswith(name + " "):
@@ -711,10 +534,8 @@ def parse_schedules():
             room_info[(r["meter_bldg_id"], r["room"].upper().strip())] = [r["classroom_type"], r["capacity"]]
     if os.path.exists("data/raw/buildings.csv"):
         for b in read_csv("data/raw/buildings.csv"):
-            if simple_name(b["name"]) not in ids:
-                ids[simple_name(b["name"])] = b["id"]
-            if b["id"] not in names:
-                names[b["id"]] = b["name"]
+            ids.setdefault(simple_name(b["name"]), b["id"])
+            names.setdefault(b["id"], b["name"])
     for name in BUILDING_IDS:
         ids[simple_name(name)] = BUILDING_IDS[name]
 
@@ -730,10 +551,8 @@ def parse_schedules():
                 if start == "00:00" and end == "00:00":
                     start = ""
                     end = ""
-                row = {"term": term, "subject": subject, "catalog_nbr": course, "title": title,
-                       "class_nbr": info["class_nbr"], "section": info["section"], "component": info["component"],
-                       "mode": info["mode"], "instructors": info["instructors"], "credits": info["credits"],
-                       "days": days, "start": start, "end": end, "location": location}
+                row = dict(info, term=term, subject=subject, catalog_nbr=course, title=title,
+                           days=days, start=start, end=end, location=location)
                 row["location_type"], row["building_pdf"], row["room"] = split_location(location)
 
                 # one True/False column per weekday ("Th" contains "T", so split the days properly)
@@ -741,9 +560,7 @@ def parse_schedules():
                 for d in DAYS:
                     row[d] = d in day_list
 
-                meter_id = ids.get(simple_name(row["building_pdf"]))
-                if meter_id == "":
-                    meter_id = None
+                meter_id = ids.get(simple_name(row["building_pdf"])) or None
                 if meter_id == "241" and row["room"].upper().startswith("W"):
                     meter_id = "242"   # Regis Center rooms starting with W are in Regis West
                 row["meter_bldg_id"] = meter_id
@@ -754,9 +571,7 @@ def parse_schedules():
                 room_key = row["room"].upper().strip()
                 if room_key == "AUDITORI":
                     room_key = "AUDITORIUM"
-                if (meter_id, room_key) in room_info:
-                    row["classroom_type"] = room_info[(meter_id, room_key)][0]
-                    row["capacity"] = room_info[(meter_id, room_key)][1]
+                row["classroom_type"], row["capacity"] = room_info.get((meter_id, room_key), ("", ""))
 
                 # cross-listed sections meet together in one room; count each meeting_key once
                 # when measuring room use
@@ -787,7 +602,7 @@ def parse_schedules():
     print("Saved", len(rows), "rows to data/schedules.csv")
 
 
-# ---------------------------------------------------------------- enrollment (saved TwoStop pages)
+# Enrollment
 
 ENROLLMENT_COLUMNS = ["term", "subject", "catalog_nbr", "section", "class_nbr", "component", "enrolled", "cap",
                       "closed", "remote", "meets_with", "schedule"]
@@ -797,13 +612,11 @@ TWOSTOP_TIME = r"^\d{1,2}:\d{2} [AP]M\s*[‑–—-]\s*\d{1,2}:\d{2} [AP]M "
 
 
 def parse_enrollment():
-    """Reads the TwoStop pages saved in data/twostop/ (one .txt file per subject and term) and writes
-    data/enrollment.csv. Then shows which subjects still need to be saved for each term."""
-    found = {}   # (term, class_nbr) -> row, so a page saved twice only counts once
-    saved = set()   # (term, subject) pages we have
+    found, saved = {}, set()
     files = sorted(glob.glob("data/twostop/*.txt"))
     for path in files:
-        text = open(path, encoding="utf-8").read().replace("\u00a0", " ")   # some pages use non-breaking spaces
+        with open(path, encoding="utf-8") as f:
+            text = f.read().replace("\u00a0", " ")
         header = re.search(r"Search Results for (\S+) in (\w+) (\d{4})", text)
         if header is None:
             print("  skipped, not a TwoStop results page:", path)
@@ -823,17 +636,15 @@ def parse_enrollment():
                 section = None
             elif section_match and course:
                 section = {"term": term, "subject": course[0], "catalog_nbr": course[1],
-                           "section": section_match.group(1), "class_nbr": section_match.group(2),
-                           "cells": line.split("\t")[1:]}
+                           "section": section_match.group(1), "class_nbr": section_match.group(2)}
+                cells = line.split("\t")[1:]
             elif count_match and section:
                 # end of this section: pick out the parts we want from its cells
                 component = ""
                 meets_with = ""
                 times = []
-                for cell in section["cells"]:
+                for cell in cells:
                     cell = cell.strip()
-                    if cell == "":
-                        continue
                     if component == "" and " cr" in cell:
                         component = cell.split(";")[0]          # "Lecture; 4 cr; A-F only" -> "Lecture"
                     elif cell.startswith("Meets with"):
@@ -841,19 +652,15 @@ def parse_enrollment():
                     elif re.match(TWOSTOP_TIME, cell):
                         times.append(cell)
                 schedule = " | ".join(times)
-                row = {"term": term, "subject": section["subject"], "catalog_nbr": section["catalog_nbr"],
-                       "section": section["section"], "class_nbr": section["class_nbr"], "component": component,
-                       "enrolled": int(count_match.group(1)), "cap": int(count_match.group(2)),
-                       "closed": count_match.group(3) is not None, "remote": "Remote" in schedule,
-                       "meets_with": meets_with, "schedule": schedule}
-                found[(term, section["class_nbr"])] = row
+                found[term, section["class_nbr"]] = dict(
+                    section, component=component, enrolled=int(count_match.group(1)), cap=int(count_match.group(2)),
+                    closed=count_match.group(3) is not None, remote="Remote" in schedule,
+                    meets_with=meets_with, schedule=schedule)
                 section = None
             elif section:
-                section["cells"] += line.split("\t")   # the section continues on this line
+                cells += line.split("\t")
 
-    rows = []
-    for key in sorted(found):
-        rows.append(found[key])
+    rows = [found[key] for key in sorted(found)]
     write_csv("data/enrollment.csv", ENROLLMENT_COLUMNS, rows)
     print("Saved", len(rows), "sections from", len(files), "saved page files to data/enrollment.csv")
 
@@ -862,11 +669,9 @@ def parse_enrollment():
     if not os.path.exists("data/schedules.csv"):
         print("Run 'python umn_data.py schedule' first to see which subjects still need saving.")
         return
-    evening = {}   # term -> {class_nbr: subject}
+    evening = defaultdict(dict)
     for r in read_csv("data/schedules.csv"):
         if r["classroom_type"] == "General Purpose Classroom" and r["start"] >= "17:00":
-            if r["term"] not in evening:
-                evening[r["term"]] = {}
             evening[r["term"]][r["class_nbr"]] = r["subject"]
     for term in sorted(evening):
         missing = {}   # subject -> number of evening sections without enrollment (page not saved yet)
@@ -886,7 +691,7 @@ def parse_enrollment():
             print("  not on TwoStop anymore (probably cancelled):", ", ".join(sorted(gone)))
 
 
-# ================================================================ one table for the analysis
+# Build the analysis table
 
 # The days classes meet in each term: [first day, last day, [days off]].
 # Check these against the One Stop academic calendar and fix them here if they're off.
@@ -902,184 +707,128 @@ ANALYSIS_EXTRA = ["campus", "elec_cost", "steam_cost", "cw_cost", "total_cost", 
 
 
 def to_hours(text):
-    """'17:45' -> 17.75"""
     parts = text.split(":")
     return int(parts[0]) + int(parts[1]) / 60
 
 
 def term_of(day):
     """Which term a day ('2026-10-05') is in, or '' if it's outside every term."""
-    for term in TERMS:
-        if TERMS[term][0] <= day <= TERMS[term][1]:
+    for term, (first, last, _) in TERMS.items():
+        if first <= day <= last:
             return term
     return ""
 
 
 def class_hours():
-    """Spread each class meeting in schedules.csv over the real class days of its term.
-    occupancy[(building id, hour)] = what's in session that hour, last_end[(building id, day)] = when the last class ends."""
     enrolled = {}
     if os.path.exists("data/enrollment.csv"):
-        for r in read_csv("data/enrollment.csv"):
-            enrolled[(r["term"], r["class_nbr"])] = int(r["enrolled"])
+        enrolled = {(r["term"], r["class_nbr"]): int(r["enrolled"]) for r in read_csv("data/enrollment.csv")}
 
-    # cross-listed sections meet together, so group the rows by meeting_key
-    meetings = {}
+    # Cross-listed sections share a room and time.
+    meetings, sections = {}, defaultdict(set)
     for r in read_csv("data/schedules.csv"):
-        if r["term"] not in TERMS or r["meeting_key"] == "" or r["meter_bldg_id"] == "":
-            continue
-        key = (r["term"], r["meeting_key"])
-        if key not in meetings:
-            days = []
-            for d in DAYS:
-                if r[d] == "True":
-                    days.append(d)
-            capacity = 0
-            if r["capacity"] != "":
-                capacity = int(float(r["capacity"]))
-            meetings[key] = {"building": r["meter_bldg_id"], "room": r["room"], "start": r["start"], "end": r["end"],
-                             "days": days, "capacity": capacity, "class_nbrs": []}
-        if r["class_nbr"] not in meetings[key]["class_nbrs"]:
-            meetings[key]["class_nbrs"].append(r["class_nbr"])
+        if r["term"] in TERMS and r["meeting_key"] and r["meter_bldg_id"]:
+            key = r["term"], r["meeting_key"]
+            meetings.setdefault(key, r)
+            sections[key].add(r["class_nbr"])
 
-    occupancy = {}
-    last_end = {}
-    for key in sorted(meetings):
-        term = key[0]
-        m = meetings[key]
-        students = 0
-        known = True   # do we know the enrollment of every section in this meeting?
-        for class_nbr in m["class_nbrs"]:
-            if (term, class_nbr) in enrolled:
-                students += enrolled[(term, class_nbr)]
-            else:
-                known = False
-        start = to_hours(m["start"])
-        end = to_hours(m["end"])
+    occupancy, last_end = {}, {}
+    for key, r in sorted(meetings.items()):
+        term = r["term"]
+        counts = [enrolled.get((term, n)) for n in sections[key]]
+        known = None not in counts
+        students = sum(counts) if known else 0
+        start, end = to_hours(r["start"]), to_hours(r["end"])
+        capacity = int(float(r["capacity"] or 0))
+        building = r["meter_bldg_id"]
         first, last, days_off = TERMS[term]
-        day = datetime.strptime(first, "%Y-%m-%d").date()
-        last_day = datetime.strptime(last, "%Y-%m-%d").date()
+        day = datetime.fromisoformat(first).date()
+        last_day = datetime.fromisoformat(last).date()
         while day <= last_day:
-            if str(day) not in days_off and DAYS[day.weekday()] in m["days"]:
+            if str(day) not in days_off and r[DAYS[day.weekday()]] == "True":
                 for h in range(int(start), int(end) + 1):
-                    if start < h + 1 and end > h:   # the class is in session for at least part of this hour
-                        hour_key = (m["building"], str(day) + " " + str(h).zfill(2) + ":00:00")
-                        if hour_key not in occupancy:
-                            occupancy[hour_key] = {"meetings": 0, "rooms": {}, "enrolled": 0, "missing": 0}
-                        o = occupancy[hour_key]
+                    if start < h + 1 and end > h:
+                        hour_key = building, f"{day} {h:02}:00:00"
+                        o = occupancy.setdefault(hour_key, {"meetings": 0, "rooms": {}, "enrolled": 0, "missing": 0})
                         o["meetings"] += 1
-                        o["rooms"][m["room"]] = m["capacity"]
-                        if known:
-                            o["enrolled"] += students
-                        else:
-                            o["missing"] += 1
-                day_key = (m["building"], str(day))
-                if day_key not in last_end or m["end"] > last_end[day_key]:
-                    last_end[day_key] = m["end"]
+                        o["rooms"][r["room"]] = capacity
+                        o["enrolled"] += students
+                        o["missing"] += not known
+                day_key = building, str(day)
+                last_end[day_key] = max(last_end.get(day_key, ""), r["end"])
             day += timedelta(days=1)
     return occupancy, last_end
 
 
 def combine():
-    """building_hourly.csv + cost + weather + classes in session -> data/analysis_hourly.csv"""
     occupancy, last_end = class_hours()
+    weather_rows = read_csv("data/raw/weather_hourly.csv")
+    weather = {r["hour"]: r for r in weather_rows}
+    weather_columns = [c for c in weather_rows[-1] if c != "hour"]
+    rates = {r["campus"]: r for r in read_csv(RATES_FILE)}
+    campus = {r["meter_bldg_id"]: r["location"] for r in read_csv(ROOMS_FILE) if r["meter_bldg_id"]}
+    utilities = [("elec_kw", "elec_cost", "elec_per_kwh"),
+                 ("steam_lb_per_hr", "steam_cost", "steam_per_lb"),
+                 ("cw_tons", "cw_cost", "cw_per_ton_hr")]
+    day_info, no_rates = {}, set()
+    n_rows, n_class_hours = 0, 0
 
-    weather = {}
-    weather_columns = []
-    for r in read_csv("data/raw/weather_hourly.csv"):
-        weather[r["hour"]] = r
-    for column in r:
-        if column != "hour":
-            weather_columns.append(column)
+    with open("data/raw/building_hourly.csv", newline="") as source, open(
+            "data/analysis_hourly.csv", "w", newline="") as output:
+        reader = csv.DictReader(source)
+        columns = reader.fieldnames + weather_columns + ANALYSIS_EXTRA
+        writer = csv.DictWriter(output, columns, lineterminator="\n", extrasaction="ignore")
+        writer.writeheader()
+        for row in reader:
+            building, hour = row["building_id"], row["hour"]
+            day = hour[:10]
+            row.update(weather.get(hour, {}))
+            row["campus"] = campus.get(building, "")
+            rate = rates.get(row["campus"])
+            if rate is None:
+                no_rates.add(building)
+            else:
+                total = 0.0
+                for energy, cost, rate_name in utilities:
+                    price = float(rate[rate_name])
+                    if energy == "elec_kw":
+                        price *= ELEC_FACTOR
+                    if row.get(energy, "") != "":
+                        row[cost] = float(row[energy]) * price
+                        total += row[cost]
+                row["total_cost"] = total
 
-    rates = {}
-    for r in read_csv(RATES_FILE):
-        rates[r["campus"]] = r
-    campus = {}
-    for r in read_csv(ROOMS_FILE):
-        if r["meter_bldg_id"] != "":
-            campus[r["meter_bldg_id"]] = r["location"]
+            if day not in day_info:
+                term = term_of(day)
+                class_day = bool(term) and day not in TERMS[term][2] and datetime.fromisoformat(day).weekday() < 5
+                day_info[day] = term, class_day
+            row["term"], row["class_day"] = day_info[day]
 
-    in_file = open("data/raw/building_hourly.csv", newline="")
-    reader = csv.DictReader(in_file)
-    columns = reader.fieldnames + weather_columns + ANALYSIS_EXTRA
-    out_file = open("data/analysis_hourly.csv", "w", newline="")
-    writer = csv.writer(out_file, lineterminator="\n")
-    writer.writerow(columns)
-    n_rows = 0
-    n_class_hours = 0
-    no_rates = set()
-    day_info = {}   # day -> [term, is it a class day]
-    for row in reader:
-        building = row["building_id"]
-        hour = row["hour"]
-        day = hour[:10]
-        if hour in weather:
-            for column in weather_columns:
-                row[column] = weather[hour][column]
+            busy = occupancy.get((building, hour))
+            if busy is None:
+                row.update(meetings=0, rooms_in_use=0, seats_in_use=0, enrolled=0, meetings_missing_enrollment=0)
+            else:
+                row.update(meetings=busy["meetings"], rooms_in_use=len(busy["rooms"]),
+                           seats_in_use=sum(busy["rooms"].values()), enrolled=busy["enrolled"],
+                           meetings_missing_enrollment=busy["missing"])
+                n_class_hours += 1
+            row["last_class_end"] = last_end.get((building, day), "")
+            writer.writerow(row)
+            n_rows += 1
 
-        # cost of the energy used this hour (kW for one hour = kWh; tons for one hour = ton-hours)
-        row["campus"] = campus.get(building, "")
-        rate = rates.get(row["campus"])
-        if rate is None:
-            no_rates.add(building)
-        else:
-            total = 0.0
-            pieces = [["elec_kw", "elec_cost", float(rate["elec_per_kwh"]) * ELEC_FACTOR],
-                      ["steam_lb_per_hr", "steam_cost", float(rate["steam_per_lb"])],
-                      ["cw_tons", "cw_cost", float(rate["cw_per_ton_hr"])]]
-            for energy_column, cost_column, price in pieces:
-                if row.get(energy_column, "") != "":
-                    row[cost_column] = float(row[energy_column]) * price
-                    total += row[cost_column]
-            row["total_cost"] = total
-
-        # classes in session this hour (term and class day are worked out once per day, then remembered)
-        if day not in day_info:
-            term = term_of(day)
-            weekday = datetime.strptime(day, "%Y-%m-%d").weekday()
-            is_class_day = term != "" and day not in TERMS.get(term, ["", "", []])[2] and weekday < 5
-            day_info[day] = [term, is_class_day]
-        row["term"] = day_info[day][0]
-        row["class_day"] = day_info[day][1]
-        o = occupancy.get((building, hour))
-        row["meetings"] = 0
-        row["rooms_in_use"] = 0
-        row["seats_in_use"] = 0
-        row["enrolled"] = 0
-        row["meetings_missing_enrollment"] = 0
-        if o is not None:
-            row["meetings"] = o["meetings"]
-            row["rooms_in_use"] = len(o["rooms"])
-            row["seats_in_use"] = sum(o["rooms"].values())
-            row["enrolled"] = o["enrolled"]
-            row["meetings_missing_enrollment"] = o["missing"]
-            n_class_hours += 1
-        row["last_class_end"] = last_end.get((building, day), "")
-
-        line = []
-        for column in columns:
-            line.append(row.get(column, ""))
-        writer.writerow(line)
-        n_rows += 1
-    in_file.close()
-    out_file.close()
     print("Saved", n_rows, "building-hours to data/analysis_hourly.csv,", n_class_hours, "of them with a class in session")
-    if len(no_rates) > 0:
+    if no_rates:
         print("No campus/rates for buildings:", ", ".join(sorted(no_rates)), "(their cost columns are blank)")
 
 
-# ================================================================ inputs for the optimization
+# Optimization inputs
 
 STEP2_TERM = "Fall 2026"   # the term the optimization reschedules
 
 
 def step2():
-    """Fall 2026 evening sections, candidate rooms and fixed building-hours -> data/step2/"""
     os.makedirs("data/step2", exist_ok=True)
-    enrolled = {}
-    for r in read_csv("data/enrollment.csv"):
-        enrolled[(r["term"], r["class_nbr"])] = int(r["enrolled"])
+    enrolled = {(r["term"], r["class_nbr"]): int(r["enrolled"]) for r in read_csv("data/enrollment.csv")}
     schedule_rows = read_csv("data/schedules.csv")
 
     # 1. candidate rooms: General Purpose classrooms in a building with a meter (so not Kaufert)
@@ -1088,15 +837,14 @@ def step2():
     for r in read_csv(ROOMS_FILE):
         if r["classroom_type"] != "General Purpose Classroom" or r["meter_bldg_id"] == "":
             continue
-        if (r["meter_bldg_id"], r["room"]) in seen:
-            continue   # a few rooms are listed twice
-        seen.add((r["meter_bldg_id"], r["room"]))
+        key = r["meter_bldg_id"], r["room"]
+        if key in seen:
+            continue
+        seen.add(key)
         rooms.append({"building_id": r["meter_bldg_id"], "building": r["meter_bldg_name"], "room": r["room"],
                       "capacity": r["capacity"], "campus": r["location"]})
     write_csv("data/step2/rooms.csv", ["building_id", "building", "room", "capacity", "campus"], rooms)
-    candidate_buildings = set()
-    for room in rooms:
-        candidate_buildings.add(room["building_id"])
+    candidate_buildings = {room["building_id"] for room in rooms}
 
     # 2. movable meetings: evening (5 p.m. or later) classes in General Purpose rooms.
     #    Cross-listed sections that meet together are one meeting. The PDFs list some sections more than
@@ -1120,18 +868,13 @@ def step2():
     sections = []
     for key in sorted(meetings):
         m = meetings[key]
-        total = 0
-        missing = 0
-        for class_nbr in m["class_nbrs"]:
-            if (STEP2_TERM, class_nbr) in enrolled:
-                total += enrolled[(STEP2_TERM, class_nbr)]
-            else:
-                missing += 1
-        if missing == len(m["class_nbrs"]):
-            continue   # every section in this meeting was cancelled (not on TwoStop)
+        counts = [enrolled.get((STEP2_TERM, n)) for n in m["class_nbrs"]]
+        known = [n for n in counts if n is not None]
+        if not known:
+            continue
         sections.append({"meeting_key": key, "courses": " / ".join(sorted(m["courses"])),
                          "class_nbrs": " ".join(sorted(m["class_nbrs"])), "days": m["days"], "start": m["start"],
-                         "end": m["end"], "enrolled": total, "n_missing": missing,
+                         "end": m["end"], "enrolled": sum(known), "n_missing": len(counts) - len(known),
                          "n_sections": len(m["class_nbrs"]), "building_id": m["building_id"], "room": m["room"],
                          "capacity": m["capacity"]})
     write_csv("data/step2/sections.csv", ["meeting_key", "courses", "class_nbrs", "days", "start", "end", "enrolled",
@@ -1157,22 +900,288 @@ def step2():
             for h in range(17, 24):
                 if start < h + 1 and end > h:   # in session for at least part of this hour
                     fixed.add((r["meter_bldg_id"], day_number, h))
-    fixed_rows = []
-    for building_id, day_number, h in sorted(fixed):
-        fixed_rows.append({"building_id": building_id, "day_of_week": day_number, "hour_of_day": h})
-    write_csv("data/step2/fixed_hours.csv", ["building_id", "day_of_week", "hour_of_day"], fixed_rows)
+    columns = ["building_id", "day_of_week", "hour_of_day"]
+    write_csv("data/step2/fixed_hours.csv", columns, (dict(zip(columns, slot)) for slot in sorted(fixed)))
 
     print("Saved", len(sections), "movable meetings,", len(rooms), "rooms in", len(candidate_buildings),
-          "buildings, and", len(fixed_rows), "fixed building-hours to data/step2/")
+          "buildings, and", len(fixed), "fixed building-hours to data/step2/")
 
 
-# ================================================================ run
+# Helpers for the room-assignment notebook
+
+def read_room_inputs(folder):
+    import pandas as pd
+
+    rooms = {(int(r.building_id), r.room): r for r in
+             pd.read_csv(folder / "rooms.csv", dtype={"room": str}).itertuples()}
+    schedule_rows = read_csv("data/schedules.csv")
+    enrollment = {(r["term"], r["class_nbr"]): r for r in read_csv("data/enrollment.csv")}
+    listed = defaultdict(set)
+    for path in Path("data/twostop").glob("*.txt"):
+        text = path.read_text(encoding="utf-8")
+        header = re.search(r"Search Results for (\S+) in (\w+ \d{4})", text)
+        if header:
+            listed[header[2].title(), header[1]].update(re.findall(r"^\s*\d+ \((\d+)\)", text[header.end():], re.M))
+    return rooms, schedule_rows, enrollment, listed
+
+
+Meeting = namedtuple("Meeting", "key room start end seats dates")
+
+def minutes(text):
+    hour, minute = map(int, text.split(":"))
+    return 60 * hour + minute
+
+
+def overlaps(a, b):
+    return a.start < b.end and b.start < a.end and not a.dates.isdisjoint(b.dates)
+
+
+def matched_dates(key, listings, regular):
+    building, room, days, times = key.split("|")
+    start, end = [datetime.strptime(t, "%H:%M").strftime("%I:%M %p") for t in times.split("-")]
+    prefix = f"{start}-{end} {days} {building} {room}".casefold()
+    dates = set()
+    for text in listings:
+        text = re.sub(r"[‑–—]", "-", text.casefold())
+        parts = [part.strip() for part in re.split("[;|]", text)]
+        matches = [p for p in parts if p == prefix or p.startswith(prefix + " (")]
+        if not matches:
+            return regular
+        for part in matches:
+            match = re.fullmatch(r"\((\d\d-[a-z]{3}-\d\d)(?: to (\d\d-[a-z]{3}-\d\d))?\)", part[len(prefix):].strip())
+            if not match:
+                return regular
+            first, last = [datetime.strptime(s, "%d-%b-%y").date() for s in (match[1], match[2] or match[1])]
+            dates.update(d for d in regular if first <= d <= last)
+    return frozenset(dates)
+
+
+def term_meetings(term, expanded, room_inputs):
+    import pandas as pd
+
+    rooms, schedule_rows, enrollment, listed = room_inputs
+    first, last, holidays = TERMS[term]
+    calendar = pd.bdate_range(first, last).difference(pd.to_datetime(holidays)).date
+    buildings = {b for b, room in rooms}
+    groups = defaultdict(dict)
+    for r in schedule_rows:
+        if r["term"] != term or r["location_type"] != "room" or not r["meeting_key"]:
+            continue
+        if r["meter_bldg_id"] and int(r["meter_bldg_id"]) in buildings:
+            groups[r["meeting_key"]][r["class_nbr"]] = r
+    moving, fixed, weekly = {}, [], {}
+    for key, rows in sorted(groups.items()):
+        r = next(iter(rows.values()))
+        room = (int(r["meter_bldg_id"]), r["room"])
+        start, end = minutes(r["start"]), minutes(r["end"])
+        if end <= 17*60 and (not expanded or room not in rooms):
+            continue
+        regular = frozenset(d for d in calendar if r[DAYS[d.weekday()]] == "True")
+        if not regular:
+            continue
+        base = Meeting(key, room, start, end, 0, regular)
+        can_move = (room in rooms and r["classroom_type"] == "General Purpose Classroom" and end > 17*60
+                    and (expanded or start >= 17*60) and r["Sa"] != "True" and r["Su"] != "True")
+        if not can_move:
+            fixed.append(base)
+            continue
+        seen = {n: enrollment[term,n] for n in rows if (term,n) in enrollment}
+        absent = {n for n in rows if n not in seen and (term,rows[n]["subject"]) in listed
+                  and n not in listed[term,rows[n]["subject"]]}
+        if len(absent) == len(rows):
+            continue
+        texts = [seen[n]["schedule"] if n in seen else "" for n in rows if n not in absent]
+        dates = matched_dates(key, texts, regular)
+        if dates:
+            seats = sum(int(s["enrolled"]) for s in seen.values())
+            if len(seen) < len(rows) or seats == 0:
+                seats = max(seats, rooms[room].capacity)
+            moving[key], weekly[key] = base._replace(seats=seats, dates=dates), regular
+    # Unresolved published room clashes stay in place and recur on their PDF weekdays.
+    while True:
+        by_room = defaultdict(list)
+        for m in [*fixed, *moving.values()]:
+            by_room[m.room].append(m)
+        freeze = [k for k,m in moving.items() if any(k != other.key and overlaps(m, other) for other in by_room[m.room])]
+        if not freeze:
+            return list(moving.values()), fixed, calendar
+        for k in freeze:
+            fixed.append(moving.pop(k)._replace(dates=weekly[k]))
+
+
+def fixed_closings(fixed):
+    last = {}
+    for m in fixed:
+        if m.end <= 17*60:
+            continue
+        for d in m.dates:
+            key = (m.room[0], d)
+            last[key] = max(last.get(key, 17*60), m.end)
+    return last
+
+
+def price_rooms(meetings, plan, fixed_end, rates):
+    import numpy as np
+
+    last = fixed_end.copy()
+    for m, room in zip(meetings, plan, strict=True):
+        for d in m.dates:
+            key = (room[0], d)
+            last[key] = max(last.get(key, 17*60), m.end)
+    total, hours = np.zeros(2), 0
+    for (b, d), end in last.items():
+        count = max(0, (end + 59)//60 - 17)
+        total += rates[b, d.weekday()][count]
+        hours += count
+    return total, hours
+
+
+def eligible_rooms(meetings, fixed, rooms, strict=False):
+    busy = defaultdict(list)
+    for m in fixed:
+        busy[m.room].append(m)
+    return [[r for r,info in rooms.items() if info.campus == rooms[m.room].campus
+             and (info.capacity >= m.seats or (r == m.room and not strict))
+             and not any(overlaps(m, other) for other in busy[r])] for m in meetings]
+
+
+def check_rooms(meetings, fixed, plan, cap, rooms, strict=False):
+    assert len(meetings) == len(plan) and sum(r != m.room for m,r in zip(meetings, plan)) <= cap
+    used = defaultdict(list)
+    for m in fixed:
+        used[m.room].append(m)
+    for m, r in zip(meetings, plan):
+        assert rooms[r].campus == rooms[m.room].campus and (rooms[r].capacity >= m.seats or (r == m.room and not strict))
+        assert not any(overlaps(m, other) for other in used[r]), (m.key, r)
+        used[r].append(m)
+
+
+def closing_rates(prices):
+    import numpy as np
+
+    # Row zero means the building can close at 5 p.m.
+    rates = {}
+    grid = prices[["cost", "sensitivity_cost"]]
+    for key, group in grid.groupby(level=["building_id", "day_of_week"]):
+        running_bill = group.sort_index().to_numpy().cumsum(axis=0)
+        rates[key] = np.vstack((np.zeros(2), running_bill))
+    return rates
+
+
+def room_problem(meetings, choices, calendar, rates, cap, fixed_end):
+    import numpy as np
+    from scipy.optimize import LinearConstraint
+    from scipy.sparse import coo_matrix
+
+    groups = defaultdict(list)
+    for d in calendar:
+        active = tuple(i for i,m in enumerate(meetings) if d in m.dates)
+        groups[d.weekday(), active].append(d)
+
+    # Every eligible meeting-room pair gets one binary variable.
+    pairs = [(i,r) for i,opts in enumerate(choices) for r in opts]
+    x = {pair:j for j,pair in enumerate(pairs)}
+    by_building = defaultdict(lambda: defaultdict(list))
+    for (i,r), j in x.items():
+        by_building[r[0]][i].append(j)
+    row_id, col_id, coefficients, lower, upper = [], [], [], [], []
+    def add(indices, low=-np.inf, high=1, switch=None):
+        idx = list(indices)
+        row_id.extend([len(lower)] * len(idx))
+        col_id.extend(idx)
+        coefficients.extend([1.] * len(idx))
+        if switch is not None:
+            row_id.append(len(lower))
+            col_id.append(switch)
+            coefficients.append(-1.)
+        lower.append(low)
+        upper.append(high)
+    for i, opts in enumerate(choices):
+        add((x[i,r] for r in opts), 1, 1)
+    moved = [j for (i,r),j in x.items() if r != meetings[i].room]
+    if cap < len(meetings):
+        add(moved, high=cap)
+
+    # A room can host at most one of the classes in progress at a given start time.
+    simultaneous, charges = set(), defaultdict(lambda: np.zeros(2))
+    for (weekday, active), dates in groups.items():
+        for start in {meetings[i].start for i in active}:
+            together = frozenset(i for i in active if meetings[i].start <= start < meetings[i].end)
+            if len(together) > 1:
+                simultaneous.add(together)
+        for b, options in by_building.items():
+            first_hour = (fixed_end.get((b, dates[0]), 17*60) + 59)//60
+            for h in range(first_hour, 24):
+                triggers = tuple(i for i in active if i in options and meetings[i].end > 60*h)
+                if triggers:
+                    hourly = rates[b,weekday][h-16] - rates[b,weekday][h-17]
+                    charges[b,triggers] += len(dates) * hourly
+    maximal = []
+    for group in sorted(simultaneous, key=len, reverse=True):
+        if any(group <= bigger for bigger in maximal):
+            continue
+        maximal.append(group)
+        by_room = defaultdict(list)
+        for i in group:
+            for r in choices[i]:
+                by_room[r].append(x[i,r])
+        for variables in by_room.values():
+            if len(variables) > 1:
+                add(variables)
+
+    # Hours opened by exactly the same assignments can share a single on/off variable.
+    costs = [[0., 0.] for _ in pairs]
+    for (b, triggers), dollars in charges.items():
+        if dollars.any():
+            switch = len(costs)
+            for i in triggers:
+                add(by_building[b][i], high=0, switch=switch)
+            costs.append(dollars)
+    main, alternate = np.asarray(costs).T
+    moves = np.zeros(len(main))
+    moves[moved] = 1
+    matrix = coo_matrix((coefficients, (row_id, col_id)), shape=(len(lower), len(main))).tocsc()
+    rules = [LinearConstraint(matrix, lower, upper)]
+    return x, rules, main, alternate, moves
+
+
+def schedule_tables(cases, rooms):
+    import pandas as pd
+
+    baseline_rows, results, room_changes = [], [], []
+    for term, scope, meetings, fixed, calendar, rates, plans in cases:
+        original = [m.room for m in meetings]
+        last = fixed_closings(fixed)
+        published, baseline_hours = price_rooms(meetings, original, last, rates)
+        floor, _ = price_rooms([], [], last, rates)
+        baseline_rows.append((term, scope, len(calendar), len(meetings), sum(m.start < 17*60 for m in meetings),
+                      sum(m.seats > rooms[m.room].capacity for m in meetings),
+                      published[0], floor[0], published[0] - floor[0]))
+        for policy, plan in plans.items():
+            cap = len(plan) if policy == "No move limit" else 40
+            check_rooms(meetings, fixed, plan, cap, rooms, policy == "Strict-seat pilot")
+            bill, hours = price_rooms(meetings, plan, last, rates)
+            moves = [(m,r) for m,r in zip(meetings,plan) if m.room != r]
+            results.append((term, scope, policy, len(moves), sum(m.start < 17*60 for m,r in moves),
+                            sum(m.seats > rooms[r].capacity for m,r in zip(meetings, plan)), baseline_hours - hours,
+                            bill[0], published[0] - bill[0], published[1] - bill[1]))
+            room_changes.extend((term, scope, policy, m.key, rooms[m.room].building, m.room[1], rooms[r].building, r[1])
+                                for m,r in moves)
+
+    baselines = pd.DataFrame(baseline_rows, columns=["Term", "Scope", "Dates", "Meetings", "Afternoon",
+                                                        "Published seat exceptions", "Published bill", "Fixed bill", "Savings ceiling"])
+    comparison = pd.DataFrame(results, columns=["Term", "Scope", "Policy", "Moves", "Afternoon moves", "Seat exceptions",
+                                              "Building-hours saved", "Modeled bill", "Setback savings", "Current-controls savings"])
+    changes = pd.DataFrame(room_changes, columns=["Term", "Scope", "Policy", "Meeting",
+                                                          "From building", "From room", "To building", "To room"])
+    return baselines, comparison, changes
+
+
+# Run from the command line
 
 if __name__ == "__main__":
     os.makedirs("data/raw", exist_ok=True)
-    what = ""
-    if len(sys.argv) > 1:
-        what = sys.argv[1]
+    what = sys.argv[1] if len(sys.argv) > 1 else ""
     if what == "meters":
         meters = get_meter_list()
         download_history(meters)
